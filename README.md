@@ -4,6 +4,14 @@ Eigener Nachbau eines 8-Port-Pixel-Controllers nach Foto: gleiche Funktion, eige
 
 **Stand: rev 1.2.** Unabhängig geprüft, aber noch nicht gebaut und nicht elektrisch getestet.
 
+## 3D-Ansicht
+
+![Basis schräg](3d/renders/Basis_schraeg.png)
+
+- Standbilder aller Platinen (schräg und von oben): `3d/renders/`
+- Interaktiver Viewer: `3d/viewer/index.html`. Er lädt three.js vom CDN und seine Daten per `fetch`, muss also über einen Webserver geöffnet werden (z. B. `python3 -m http.server` im Ordner `3d/viewer` oder GitHub Pages), nicht per Doppelklick
+- Bauteile: Original-KiCad-3D-Modelle. Vereinfacht nachgebaut sind WT32-ETH01, ATO-Sicherungshalter, Einspeiseklemme und USB-C-Buchse, weil die KiCad-Bibliothek für diese kein Modell hat
+
 ## Varianten mit Verpolungsschutz
 
 Neben der Basis (rev 1.2, ohne Verpolungsschutz) gibt es zwei Varianten. Sie unterscheiden sich nur in der Einspeisung; bei beiden sitzt die Klemme oben rechts:
