@@ -61,7 +61,7 @@ def text(b, s, x, y, size=1.5, layer=P.F_SilkS, rot=0, bold=False):
     t.SetPosition(V(x, y))
     t.SetLayer(layer)
     t.SetTextSize(V(size, size))
-    t.SetTextThickness(mm(size * (0.2 if bold else 0.15)))
+    t.SetTextThickness(mm(max(0.16, size * (0.2 if bold else 0.16))))   # JLC: >= 0.153 mm
     t.SetTextAngleDegrees(rot)
     b.Add(t)
 
@@ -94,12 +94,16 @@ if STAGE == "place":
     b = P.BOARD()
     ds = b.GetDesignSettings()
     b.SetCopperLayerCount(2)
+    # JLCPCB 2-layer, 2 oz outer copper
     ds.m_TrackMinWidth = mm(0.2)
-    ds.m_MinClearance = mm(0.15)
-    ds.m_ViasMinSize = mm(0.6)
+    ds.m_MinClearance = mm(0.2)
+    ds.m_ViasMinSize = mm(0.7)
+    ds.m_ViasMinAnnularWidth = mm(0.2)
     ds.m_MinThroughDrill = mm(0.3)
+    ds.m_HoleToHoleMin = mm(0.5)
+    ds.m_CopperEdgeClearance = mm(0.3)
     nc = ds.m_NetSettings.m_DefaultNetClass
-    nc.SetClearance(mm(0.15)); nc.SetTrackWidth(mm(0.3)); nc.SetViaDiameter(mm(0.8)); nc.SetViaDrill(mm(0.4))
+    nc.SetClearance(mm(0.2)); nc.SetTrackWidth(mm(0.3)); nc.SetViaDiameter(mm(0.8)); nc.SetViaDrill(mm(0.4))
 
     # nets from schematic netlist
     pinnet = {}
@@ -157,7 +161,7 @@ if STAGE == "place":
             if ni:
                 pad.SetNet(ni)
         b.Add(fp)
-        fp.Reference().SetTextSize(V(1.0, 1.0)); fp.Reference().SetTextThickness(mm(0.15))
+        fp.Reference().SetTextSize(V(1.0, 1.0)); fp.Reference().SetTextThickness(mm(0.16))
         ref = p["ref"]
         if ref[0] == "H" or ref == "D9" or (ref.startswith("J") and len(ref) == 3):
             fp.Reference().SetVisible(False)
@@ -193,7 +197,7 @@ if STAGE == "place":
 
     # USB-C fan-out (fine pitch, hand-routed): D- joined in front of the pads, D+ behind
     def via(net, x, y):
-        v = P.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3))
+        v = P.PCB_VIA(b); v.SetPosition(V(x, y)); v.SetWidth(mm(0.7)); v.SetDrill(mm(0.3))
         v.SetNet(nets[net]); v.SetLocked(True); b.Add(v)
     Y = 7.695
     # D-: A7+B7 joined in front of the pads, exits at x=125.75, crosses D+ on B.Cu
@@ -227,6 +231,9 @@ if STAGE == "place":
     jy = 41 if VARIANT == "base" else 23          # J1 GND pad y
     for vx, dy in [(180.5, -2.5), (182, -2.5), (186, -2.5), (187.5, -2.5), (180.5, 2.2), (187.5, 2.2)]:
         via("GND", vx, jy + dy)
+    # both GND legs of each push button tied together (internally connected, keeps pours happy)
+    for sx in (42.5, 54.5):
+        track(b, nets["GND"], [(sx, 53), (sx + 6.5, 53)], 0.5, P.B_Cu)
     # module GND pins: short B.Cu taps so the pour always reaches them
     for gx, y0, y1 in [(36.73, 16.57, 14.3), (31.65, 16.57, 14.3),
                        (26.57, 39.43, 41.7), (49.43, 39.43, 41.7)]:
@@ -265,6 +272,8 @@ if STAGE == "place":
     text(b, ("WT32-ETH01  |  WLED / ESPixelStick  |  " if VARIANT == "base" else "WT32-ETH01  |  WLED  |  ") + rev, 165, ty[1], 1.2)
     text(b, "USB-C", 117, 6, 1.0)
     text(b, "Ethernet", 7, 28, 1.2, rot=90)
+    jl = P.PCB_TEXT(b); jl.SetText("JLCJLCJLCJLC"); jl.SetPosition(V(40, 63)); jl.SetLayer(P.B_SilkS)
+    jl.SetTextSize(V(1.0, 1.0)); jl.SetTextThickness(mm(0.16)); jl.SetMirrored(True); b.Add(jl)
     jy1 = 51 if VARIANT == "base" else 33
     text(b, "+12V", 178, jy1, 1.5, rot=90, bold=True)
     text(b, "GND", 178, jy1 - 10, 1.5, rot=90, bold=True)
@@ -325,7 +334,7 @@ elif STAGE == "finish":
                 c = pd.GetPosition(); holes.append((P.ToMM(c.x), P.ToMM(c.y), P.ToMM(max(pd.GetDrillSize().x, pd.GetDrillSize().y)) / 2))
     for t in b.GetTracks():
         if t.Type() == P.PCB_VIA_T:
-            c = t.GetPosition(); holes.append((P.ToMM(c.x), P.ToMM(c.y), 0.15))
+            c = t.GetPosition(); holes.append((P.ToMM(c.x), P.ToMM(c.y), 0.15 if t.GetDrillValue() <= P.FromMM(0.3) else 0.2))
     def far(x, y):
         return all(math.hypot(x - hx, y - hy) > hr + 0.15 + 0.5 for hx, hy, hr in holes)
     nvia = 0
@@ -334,7 +343,7 @@ elif STAGE == "finish":
         xx = 3.0
         while xx < W - 2:
             if not (59 < xx < 67 and 14 < yy < 42) and far(xx, yy) and inside(xx, yy, P.F_Cu, 0.75) and inside(xx, yy, P.B_Cu, 0.75):
-                v = P.PCB_VIA(b); v.SetPosition(V(xx, yy)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3))
+                v = P.PCB_VIA(b); v.SetPosition(V(xx, yy)); v.SetWidth(mm(0.7)); v.SetDrill(mm(0.3))
                 v.SetNetCode(gcode); b.Add(v); nvia += 1
                 holes.append((xx, yy, 0.15))
             xx += 6.0
@@ -359,7 +368,7 @@ elif STAGE == "finish":
                             pts = [(xx, yy)] + [(xx + 0.7 * math.cos(a * math.pi / 4), yy + 0.7 * math.sin(a * math.pi / 4)) for a in range(8)]
                             if (not (59 < xx < 67 and 14 < yy < 42)) and far(xx, yy) \
                                     and all(one.Contains(V(px, py)) for px, py in pts) and inside(xx, yy, O, 0.7):
-                                v = P.PCB_VIA(b); v.SetPosition(V(xx, yy)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3))
+                                v = P.PCB_VIA(b); v.SetPosition(V(xx, yy)); v.SetWidth(mm(0.7)); v.SetDrill(mm(0.3))
                                 v.SetNetCode(gcode); b.Add(v); holes.append((xx, yy, 0.15)); nvia += 1; added += 1
                                 done = True
                             xx += 0.5

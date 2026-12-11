@@ -2,7 +2,7 @@
 
 Eigener Nachbau eines 8-Port-Pixel-Controllers nach Foto: gleiche Funktion, eigenes Layout, ohne fremdes Logo und fremde Beschriftung. Für WLED, ESPixelStick und xLights.
 
-**Stand: rev 1.2.** Unabhängig geprüft, aber noch nicht gebaut und nicht elektrisch getestet.
+**Stand: rev 1.2, ausgelegt für JLCPCB mit 2 oz Kupfer.** Unabhängig geprüft, aber noch nicht gebaut und nicht elektrisch getestet.
 
 ## 3D-Ansicht
 
@@ -31,7 +31,8 @@ Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsd
 | `fab/PixelCtl8_Gerber_JLCPCB.zip` | Fertigungsdaten (Gerber + Bohrdaten) |
 | `fab/PixelCtl8_BOM.csv` | Stückliste (Semikolon-getrennt) |
 | `PixelCtl8_Stuecklisten.xlsx` | Alle Stücklisten (Basis, V1, V4) als Excel, ein Blatt je Variante, mit Mengenrechner für mehrere Platinen |
-| `fab/PixelCtl8_Bestueckung_SMD.csv` | Bestückungsdatei (Positionen) der SMD-Teile, z. B. für die JLC-Bestückung |
+| `fab/PixelCtl8_Bestueckung_SMD.csv` | Bestückungsdatei (Positionen) der SMD-Teile im KiCad-Format |
+| `fab/JLCPCB_BOM.csv`, `fab/JLCPCB_CPL.csv` | SMD-Stückliste und Positionsdatei im JLCPCB-Format |
 | `fab/*.pdf`, `fab/Vorschau_*.png`, `fab/DRC_Report.txt` | Schaltplan, Bestückungsplan, Vorschaubilder, DRC-Bericht |
 | `generator/` | Python-Skripte, die das Projekt erzeugen, inklusive eines einfachen Grid-Routers. `build.sh` baut alles neu |
 
@@ -60,11 +61,32 @@ Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsd
 
 In WLED unter *Ethernet Type* „WT32-ETH01“ wählen und die 8 Ausgänge mit den GPIOs oben anlegen. Die Reihenfolge ist so gewählt, dass die Leiterbahnen kreuzungsfrei laufen.
 
-## Bestellung
+## Bestellung bei JLCPCB
 
-- **Kupferstärke:** Bei hohem Gesamtstrom ist 2 oz (70 µm) empfohlen. Der GND-Rückstrom der Ports 1–7 läuft größtenteils durch einen etwa 11 mm breiten Streifen unter den Port-Steckern. Achtung: Am USB-C (0,5-mm-Raster) beträgt der kleinste Abstand 0,2 mm. Das ist bei 1 oz problemlos; ob der Fertiger es auch bei 2 oz schafft, bitte vorher in seinen Fertigungsgrenzen prüfen
-- Kleinste Bohrung 0,3 mm, Vias 0,6/0,3 mm, kleinste Leiterbahn 0,2 mm
-- Der USB-Block ist SMD (USB-C mit 0,5-mm-Raster, SOIC-16, SOT-23, 0805). Mit feiner Spitze und Flussmittel lötbar, sonst mit der Bestückungsdatei vom Fertiger bestücken lassen (Bestellnummern beim Fertiger selbst zuordnen)
+Alle drei Platinen (Basis, V1, V4) sind auf die JLCPCB-Regeln für 2 Lagen mit 2 oz Kupfer ausgelegt. Die Regeln sind auch im KiCad-Projekt hinterlegt, damit der DRC in KiCad dagegen prüft:
+
+| Regel (JLCPCB, 2 oz) | Platine |
+|---|---|
+| Leiterbahn / Abstand ≥ 0,2 mm | kleinste Leiterbahn 0,2 mm, kleinster Abstand 0,2 mm (USB-C) |
+| Restring ≥ 0,2 mm | Vias 0,7/0,3 mm und 0,8/0,4 mm, alle THT-Pads ≥ 0,2 mm |
+| Bohrung ≥ 0,3 mm, Loch–Loch ≥ 0,5 mm | erfüllt |
+| Kupfer–Rand ≥ 0,3 mm | erfüllt |
+| Druck-Strichstärke ≥ 0,153 mm | 0,16 mm |
+
+**Bestelloptionen im JLCPCB-Formular:**
+
+- Gerber: `fab/PixelCtl8_Gerber_JLCPCB.zip` (bzw. aus dem Variantenordner)
+- Layers 2, Thickness 1.6 mm, **Outer Copper Weight 2 oz**
+- Surface Finish: HASL (lead free)
+- Solder Mask: Black (wie das Vorbild) oder Green; Silkscreen: White
+- Mark on PCB: **Order Number (Specify Position)**. Auf der Unterseite steht dafür der Platzhalter `JLCJLCJLCJLC`, so landet die Bestellnummer nicht sichtbar auf der Oberseite
+- Bei schwarzem Lack entfällt der Lackstreifen zwischen den USB-C-Pads (Abstand 0,2 mm, JLCPCB braucht bei Nicht-Grün 0,254 mm). Das ist bei dieser Buchse üblich und unkritisch
+
+**SMD-Bestückung bei JLCPCB (optional):**
+
+- `fab/JLCPCB_BOM.csv` und `fab/JLCPCB_CPL.csv` enthalten nur die SMD-Teile im JLC-Format. THT-Teile lötest du selbst
+- Die Spalte „LCSC Part #“ ist leer: Die Teile im JLCPCB-Teilekatalog auswählen und die Nummern eintragen (oder im Bestellformular zuordnen)
+- Nach dem Hochladen die Bauteildrehung in der JLC-Vorschau prüfen, besonders bei USB-C, CH340C, SOT-23 und den Dioden. Je nach Katalogteil weicht die Nullrichtung manchmal ab
 
 ## Hinweise zum Aufbau
 

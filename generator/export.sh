@@ -15,3 +15,4 @@ rsvg-convert -w 2000 -b white /tmp/back.svg -o fab/Vorschau_Unterseite.png
 cp /tmp/drc.rpt fab/DRC_Report.txt
 kicad-cli pcb export pos --format csv --units mm --smd-only --side front -o fab/PixelCtl8_Bestueckung_SMD.csv $P >/dev/null 2>&1
 python3 /home/claude/gen/bom.py fab/PixelCtl8_BOM.csv
+python3 /home/claude/gen/jlc.py fab/PixelCtl8_Bestueckung_SMD.csv fab/JLCPCB_BOM.csv fab/JLCPCB_CPL.csv

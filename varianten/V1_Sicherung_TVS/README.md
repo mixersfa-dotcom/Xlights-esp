@@ -1,6 +1,6 @@
 # PixelCtl8 – Variante V1: Verpolungsschutz mit Hauptsicherung + TVS
 
-Basiert auf rev 1.2 (USB-C, Review-Korrekturen). Geändert ist nur die Einspeisung.
+Basiert auf rev 1.2 (USB-C, Review-Korrekturen), ausgelegt für JLCPCB mit 2 oz Kupfer. Geändert ist nur die Einspeisung. Bestelloptionen siehe Haupt-README.
 
 ## Prinzip
 
