@@ -22,6 +22,7 @@ Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsd
 | `PixelCtl8/` | KiCad-Projekt (Schaltplan, Platine, eigene Bibliothek für das WT32-ETH01). Erstellt mit KiCad 7, lässt sich auch in 8/9 öffnen |
 | `fab/PixelCtl8_Gerber_JLCPCB.zip` | Fertigungsdaten (Gerber + Bohrdaten) |
 | `fab/PixelCtl8_BOM.csv` | Stückliste (Semikolon-getrennt) |
+| `PixelCtl8_Stuecklisten.xlsx` | Alle Stücklisten (Basis, V1, V4) als Excel, ein Blatt je Variante, mit Mengenrechner für mehrere Platinen |
 | `fab/PixelCtl8_Bestueckung_SMD.csv` | Bestückungsdatei (Positionen) der SMD-Teile, z. B. für die JLC-Bestückung |
 | `fab/*.pdf`, `fab/Vorschau_*.png`, `fab/DRC_Report.txt` | Schaltplan, Bestückungsplan, Vorschaubilder, DRC-Bericht |
 | `generator/` | Python-Skripte, die das Projekt erzeugen, inklusive eines einfachen Grid-Routers. `build.sh` baut alles neu |
