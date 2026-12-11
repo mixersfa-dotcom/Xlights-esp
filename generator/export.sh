@@ -13,3 +13,5 @@ rsvg-convert -w 2000 -b white /tmp/front.svg -o fab/Vorschau_Oberseite.png
 rsvg-convert -w 2000 -b white /tmp/back.svg -o fab/Vorschau_Unterseite.png
 (cd fab/gerber && zip -q ../PixelCtl8_Gerber_JLCPCB.zip *)
 cp /tmp/drc.rpt fab/DRC_Report.txt
+kicad-cli pcb export pos --format csv --units mm --smd-only --side front -o fab/PixelCtl8_Bestueckung_SMD.csv $P >/dev/null 2>&1
+python3 /home/claude/gen/bom.py fab/PixelCtl8_BOM.csv

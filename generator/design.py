@@ -62,7 +62,7 @@ def parts():
     add("U1", "pixelctl", "WT32-ETH01", "WT32-ETH01", FP["WT32"], u1, (63.5, 81.28))
 
     # --- level shifter 74HCT245 (A0..A7 = pins 2..9, B0..B7 = pins 18..11)
-    u2 = {1: "+5V", 10: "GND", 19: "GND", 20: "+5V"}
+    u2 = {1: "+5V_REG", 10: "GND", 19: "GND", 20: "+5V_REG"}   # 245 only from regulator: full 5V, no USB back-feed into strips
     for p in range(1, 9):            # port p uses A(8-p) / B(8-p): planar layout
         u2[10 - p] = f"DIN{p}"
         u2[10 + p] = f"DSH{p}"
@@ -74,7 +74,7 @@ def parts():
     add("U3", "Regulator_Switching", "R-78E5.0-0.5", "R-78E5.0-1.0", FP["REG"], {1: "+12V", 2: "GND", 3: "+5V_REG"}, (101.6, 38.1))
     add("C2", "Device", "C_Polarized", "10uF/25V", FP["CP5"], {1: "+12V", 2: "GND"}, (83.82, 40.64))
     add("C3", "Device", "C_Polarized", "22uF/16V", FP["CP5"], {1: "+5V_REG", 2: "GND"}, (124.46, 40.64))
-    add("C4", "Device", "C", "100nF", FP["C"], {1: "+5V", 2: "GND"}, (137.16, 40.64))
+    add("C4", "Device", "C", "100nF", FP["C"], {1: "+5V_REG", 2: "GND"}, (137.16, 40.64))
     add("R9", "Device", "R", "2k2", FP["R"], {1: "+12V", 2: "PWRLED"}, (157.48, 40.64))
     add("D9", "Device", "LED", "PWR rot", FP["LED3"], {2: "PWRLED", 1: "GND"}, (172.72, 48.26))
     add("#FLG01", "power", "PWR_FLAG", "PWR_FLAG", "", {1: "+12V"}, (190.5, 33.02))
@@ -83,6 +83,13 @@ def parts():
     # --- buttons + headers
     add("SW1", "Switch", "SW_Push", "BOOT", FP["SW"], {1: "IO0", 2: "GND"}, (226.06, 40.64))
     add("SW2", "Switch", "SW_Push", "RESET", FP["SW"], {1: "EN", 2: "GND"}, (226.06, 53.34))
+    rn = {1: "GND"}
+    for n in range(2, 10):
+        rn[n] = f"DIN{10 - n}"          # RN pin n sits next to 245 pin n (A{n-2})
+    add("RN1", "Device", "R_Network08", "10k", "Resistor_THT:R_Array_SIP9", rn, (165.1, 119.38))
+    add("C5", "Device", "C_Polarized", "22uF/16V", FP["CP5"], {1: "+5V", 2: "GND"}, (147.32, 40.64))
+    add("C6", "Device", "C", "4.7uF", FP["C0805"], {1: "VBUS", 2: "GND"}, (345.44, 50.8))
+    add("C7", "Device", "C", "1uF", FP["C0805"], {1: "EN", 2: "GND"}, (406.4, 53.34))
     add("D12", "Device", "D_Schottky", "SS14", FP["SMA"], {1: "+5V", 2: "+5V_REG"}, (116.84, 55.88))
 
     # --- USB-C programming: CH340C + auto-reset (DTR/RTS -> EN/IO0)

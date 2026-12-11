@@ -18,9 +18,7 @@ for n, (nm, _) in WT32_PINS.items():
         x, y = 11.43, 11.43 - (n - 14) * 2.54
     shape = "rect" if n == 1 else "oval"
     L.append(f'  (pad "{n}" thru_hole {shape} (at {x} {y:.2f}) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))')
-    lx = x + (2.2 if x < 0 else -2.2)
-    lab = nm.replace("_TXD0", "").replace("_RXD0", "").replace("CLK_EN", "CKEN")
-    L.append(f'  (fp_text user "{lab}" (at {lx:.2f} {y:.2f} 90) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12)) (justify {"left" if x < 0 else "right"})))')
+    pass
 
 
 def rect(layer, x1, y1, x2, y2, w):

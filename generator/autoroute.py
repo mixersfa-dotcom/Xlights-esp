@@ -144,7 +144,10 @@ path_buf = np.zeros(2 * GW * GH, np.int32)
 
 for name in ORDER:
     net = b.FindNet(name); nc = net.GetNetCode()
-    npads = [p for p in pads if p.GetNetCode() == nc]
+    seen, npads = set(), []
+    for p in pads:          # duplicate pad numbers (switch legs) are internally connected: route one
+        if p.GetNetCode() == nc:
+            npads.append(p)
     if len(npads) < 2:
         continue
     w = WIDTH.get(name, 0.3)

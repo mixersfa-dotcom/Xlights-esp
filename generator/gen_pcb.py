@@ -116,7 +116,8 @@ if STAGE == "place":
           "J4": (125, 3.65, 180), "U4": (125, 21, 270), "C21": (132.6, 21, 90),
           "R21": (126.75, 12.4, 270), "R22": (123.25, 12.4, 270), "D11": (135, 12, 180),
           "Q1": (57.5, 43.9, 0), "Q2": (51.5, 43.9, 0), "R23": (61.5, 44, 90), "R24": (46.5, 44, 90),
-          "D12": (158, 41.5, 0),
+          "D12": (158, 41.5, 0), "RN1": (73, 20, 270), "C5": (14, 9, 0),
+          "C6": (133, 15.6, 270), "C7": (64.6, 50.2, 90),
           "J1": (184, 51, 90), "C1": (163, 51, 0), "C2": (128, 51, 0), "U3": (138, 51, 0),
           "C3": (150, 38, 0), "C1x": None,
           "R9": (120, 50, 270), "D9": (122.54, 37, 180),
@@ -151,6 +152,19 @@ if STAGE == "place":
         ref = p["ref"]
         if ref[0] == "H" or ref == "D9" or (ref.startswith("J") and len(ref) == 3):
             fp.Reference().SetVisible(False)
+        if ref == "D11":
+            fp.Reference().SetPosition(V(138.6, 10.2))
+        if ref in ("Q1", "Q2"):
+            fp.Reference().SetPosition(V(x, y + 2.6))
+        if ref == "J4":
+            for it in list(fp.GraphicalItems()):
+                if it.GetLayer() == P.F_SilkS and P.ToMM(it.GetBoundingBox().GetTop()) < 0.4:
+                    fp.Remove(it)
+        for pad in fp.Pads():
+            nn = pad.GetNetname()
+            if (ref == "J1") or (ref.startswith("J1") and len(ref) == 3 and pad.GetNumber() == "3") \
+                    or (nn == "GND" and pad.GetAttribute() == P.PAD_ATTRIB_SMD):
+                pad.SetZoneConnection(P.ZONE_CONNECTION_FULL)
         if ref[0] == "R" and len(ref) == 2 and ref != "R9":
             fp.Reference().SetPosition(V(x + 13.2, y)); fp.Reference().SetTextAngleDegrees(0)
 
@@ -189,10 +203,20 @@ if STAGE == "place":
     track(b, nets["VBUS"], [(122.55, 9.6), (127.45, 9.6), (129.05, 11.2), (131.0, 11.2)], 0.5, P.B_Cu)
     via("VBUS", 131.0, 11.2)
     track(b, nets["VBUS"], [(131.0, 11.2), (133.0, 12.0)], 0.6)
+    track(b, nets["VBUS"], [(133.0, 12.0), (133.0, 14.65)], 0.6)
+    track(b, nets["GND"], [(133.0, 16.55), (133.0, 17.7)], 0.4); via("GND", 133.0, 17.7)
+    track(b, nets["GND"], [(129.445, 18.525), (129.445, 16.7)], 0.4); via("GND", 129.445, 16.7)   # CH340C GND
+    track(b, nets["GND"], [(132.6, 20.05), (133.0, 17.7)], 0.4)                                     # C21 GND
     # GND pins of the receptacle
     track(b, nets["GND"], [(128.25, Y), (128.25, 8.6), (129.6, 9.3)], 0.3); via("GND", 129.6, 9.3)
     track(b, nets["GND"], [(121.75, Y), (121.75, 8.6), (120.9, 9.4)], 0.3); via("GND", 120.9, 9.4)
 
+    for vx, vy in [(180.5, 38.5), (182, 38.5), (186, 38.5), (187.5, 38.5), (180.5, 43.2), (187.5, 43.2)]:
+        via("GND", vx, vy)
+    # module GND pins: short B.Cu taps so the pour always reaches them
+    for gx, y0, y1 in [(36.73, 16.57, 14.3), (31.65, 16.57, 14.3),
+                       (26.57, 39.43, 41.7), (49.43, 39.43, 41.7)]:
+        track(b, nets["GND"], [(gx, y0), (gx, y1)], 0.6, P.B_Cu)
     # regulator GND pad sits between two pads: give the bottom pour a solid tap
     track(b, nets["GND"], [(140.54, 51), (140.54, 54.5)], 0.8, P.B_Cu)
     track(b, nets["GND"], [(130, 51), (130, 54.5)], 0.8, P.B_Cu)
@@ -200,12 +224,13 @@ if STAGE == "place":
 
     # routing keepouts (removed again after autorouting)
     zone(b, BAND, P.F_Cu, rule=True, name="route_keepout")
+    zone(b, [(119.6, 0.5), (130.4, 0.5), (130.4, 8.7), (119.6, 8.7)], P.F_Cu, rule=True, name="route_keepout_usb")
     za = zone(b, ANT, P.F_Cu, rule=True, name="ant")
     za.SetLayerSet(P.LSET(P.F_Cu).AddLayer(P.B_Cu))
 
     # silkscreen
     text(b, "8-PORT 12V PIXEL CONTROLLER", 165, 14, 2.0, bold=True)
-    text(b, "WT32-ETH01  |  WLED / ESPixelStick  |  rev 1.1", 165, 18, 1.2)
+    text(b, "WT32-ETH01  |  WLED / ESPixelStick  |  rev 1.2", 165, 18, 1.2)
     text(b, "USB-C", 117, 6, 1.0)
     text(b, "Ethernet", 7, 28, 1.2, rot=90)
     text(b, "+12V", 178, 51, 1.5, rot=90, bold=True)
@@ -225,6 +250,7 @@ if STAGE == "place":
     print("placed, footprints:", len(b.GetFootprints()))
 
 elif STAGE == "finish":
+    strip_zone(PCBF, "route_keepout_usb")
     strip_zone(PCBF, "route_keepout")
     b = P.LoadBoard(PCBF)
     NETCODE = {}
@@ -239,5 +265,67 @@ elif STAGE == "finish":
     b.BuildConnectivity()
     filler = P.ZONE_FILLER(b)
     filler.Fill(b.Zones())
+    # GND stitching: a via wherever it fits inside the GND fill on both layers
+    import math
+    gnd = [z for z in b.Zones() if z.GetNetname() == "GND"]
+    gcode = NETCODE["GND"]
+    def inside(x, y, layer, r):
+        for z in gnd:
+            if z.IsOnLayer(layer):
+                ps = z.GetFilledPolysList(layer)
+                pts = [(x, y)] + [(x + r * math.cos(a * math.pi / 4), y + r * math.sin(a * math.pi / 4)) for a in range(8)]
+                if all(ps.Contains(V(px, py)) for px, py in pts):
+                    return True
+        return False
+    holes = []
+    for fp in b.GetFootprints():
+        for pd in fp.Pads():
+            if pd.GetDrillSize().x > 0:
+                c = pd.GetPosition(); holes.append((P.ToMM(c.x), P.ToMM(c.y), P.ToMM(max(pd.GetDrillSize().x, pd.GetDrillSize().y)) / 2))
+    for t in b.GetTracks():
+        if t.Type() == P.PCB_VIA_T:
+            c = t.GetPosition(); holes.append((P.ToMM(c.x), P.ToMM(c.y), 0.15))
+    def far(x, y):
+        return all(math.hypot(x - hx, y - hy) > hr + 0.15 + 0.5 for hx, hy, hr in holes)
+    nvia = 0
+    yy = 3.0
+    while yy < H - 2:
+        xx = 3.0
+        while xx < W - 2:
+            if not (59 < xx < 67 and 14 < yy < 42) and far(xx, yy) and inside(xx, yy, P.F_Cu, 0.75) and inside(xx, yy, P.B_Cu, 0.75):
+                v = P.PCB_VIA(b); v.SetPosition(V(xx, yy)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3))
+                v.SetNetCode(gcode); b.Add(v); nvia += 1
+                holes.append((xx, yy, 0.15))
+            xx += 6.0
+        yy += 6.0
+    filler.Fill(b.Zones())
+    # targeted: every GND fragment gets a via to the other layer if one fits
+    for rnd in range(3):
+        added = 0
+        for z in gnd:
+            for L, O in ((P.F_Cu, P.B_Cu), (P.B_Cu, P.F_Cu)):
+                if not z.IsOnLayer(L): continue
+                ps = z.GetFilledPolysList(L)
+                for i in range(ps.OutlineCount()):
+                    bb = ps.Outline(i).BBox()
+                    x0, y0, x1, y1 = P.ToMM(bb.GetX()), P.ToMM(bb.GetY()), P.ToMM(bb.GetRight()), P.ToMM(bb.GetBottom())
+                    one = P.SHAPE_POLY_SET(); one.AddOutline(ps.Outline(i))
+                    done = False
+                    yy = y0 + 0.5
+                    while yy < y1 and not done:
+                        xx = x0 + 0.5
+                        while xx < x1 and not done:
+                            pts = [(xx, yy)] + [(xx + 0.7 * math.cos(a * math.pi / 4), yy + 0.7 * math.sin(a * math.pi / 4)) for a in range(8)]
+                            if (not (59 < xx < 67 and 14 < yy < 42)) and far(xx, yy) \
+                                    and all(one.Contains(V(px, py)) for px, py in pts) and inside(xx, yy, O, 0.7):
+                                v = P.PCB_VIA(b); v.SetPosition(V(xx, yy)); v.SetWidth(mm(0.6)); v.SetDrill(mm(0.3))
+                                v.SetNetCode(gcode); b.Add(v); holes.append((xx, yy, 0.15)); nvia += 1; added += 1
+                                done = True
+                            xx += 0.5
+                        yy += 0.5
+        filler.Fill(b.Zones())
+        if not added:
+            break
+    print("stitching vias:", nvia)
     b.Save(PCBF)
     print("zones filled")
