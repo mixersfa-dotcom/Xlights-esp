@@ -1,0 +1,149 @@
+"""Generate KiCad 7 project: symbol lib, footprint, schematic (label-connected)."""
+import math, os, re, sys, uuid
+sys.path.insert(0, os.path.dirname(__file__))
+from design import PROJECT, WT32_PINS, parts
+
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+SYMDIR = "/usr/share/kicad/symbols"
+U = lambda: str(uuid.uuid4())
+ROOT = U()
+
+
+def block(text, start):
+    depth = 0
+    i = start
+    instr = False
+    while True:
+        c = text[i]
+        if instr:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                instr = False
+        elif c == '"':
+            instr = True
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return text[start:i + 1]
+        i += 1
+
+
+def lib_symbol(lib, name):
+    if lib == "pixelctl":
+        return wt32_symbol()
+    t = open(f"{SYMDIR}/{lib}.kicad_sym").read()
+    m = re.search(r'\n  \(symbol "%s"' % re.escape(name), t)
+    return block(t, m.start() + 3)
+
+
+def wt32_symbol():
+    pins = []
+    for n, (nm, typ) in WT32_PINS.items():
+        if n <= 13:
+            x, y, a = -15.24, 15.24 - (n - 1) * 2.54, 0
+        else:
+            x, y, a = 15.24, -15.24 + (n - 14) * 2.54, 180
+        pins.append(f'(pin {typ} line (at {x} {y:.2f} {a}) (length 2.54) '
+                    f'(name "{nm}" (effects (font (size 1.27 1.27)))) '
+                    f'(number "{n}" (effects (font (size 1.27 1.27)))))')
+    return f'''(symbol "WT32-ETH01" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
+    (property "Reference" "U" (at 0 19.05 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "WT32-ETH01" (at 0 -19.05 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "pixelctl:WT32-ETH01_Socket" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Datasheet" "https://github.com/egnor/wt32-eth01" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (symbol "WT32-ETH01_0_1" (rectangle (start -12.7 17.78) (end 12.7 -17.78) (stroke (width 0.254) (type default)) (fill (type background))))
+    (symbol "WT32-ETH01_1_1"
+      {chr(10).join(pins)}
+    )
+  )'''
+
+
+PIN_RE = re.compile(r'\(pin \S+ \S+ \(at ([-\d.]+) ([-\d.]+) ?([-\d.]*)\).*?\(number "([^"]+)"', re.S)
+
+parts_ = parts()
+libsyms = {}
+pinpos = {}
+for p in parts_:
+    key = f'{p["lib"]}:{p["sym"]}'
+    if key not in libsyms:
+        raw = lib_symbol(p["lib"], p["sym"])
+        pinpos[key] = {m.group(4): (float(m.group(1)), float(m.group(2)), float(m.group(3) or 0))
+                       for m in PIN_RE.finditer(raw)}
+        libsyms[key] = raw.replace(f'(symbol "{p["sym"]}"', f'(symbol "{key}"', 1)
+
+# write project symbol lib
+with open(f"{OUT}/pixelctl.kicad_sym", "w") as f:
+    f.write('(kicad_symbol_lib (version 20220914) (generator kicad_symbol_editor)\n  '
+            + wt32_symbol() + "\n)\n")
+
+items = []
+nets_check = {}
+f2 = lambda v: f"{v:.2f}"
+for p in parts_:
+    key = f'{p["lib"]}:{p["sym"]}'
+    sx, sy = p["pos"]
+    r = p["rot"]
+    pu = U()
+    p["uuid"] = pu
+    is_pwr = p["ref"].startswith("#")
+    pins_txt = "".join(f'\n    (pin "{n}" (uuid {U()}))' for n in pinpos[key])
+    hide_fp = "hide"
+    items.append(f'''  (symbol (lib_id "{key}") (at {f2(sx)} {f2(sy)} {r}) (unit 1)
+    (in_bom {"no" if is_pwr else "yes"}) (on_board {"no" if is_pwr else "yes"}) (dnp no) (fields_autoplaced)
+    (uuid {pu})
+    (property "Reference" "{p["ref"]}" (at {f2(sx)} {f2(sy - 8.89)} 0) (effects (font (size 1.27 1.27)){" hide" if is_pwr else ""}))
+    (property "Value" "{p["value"]}" (at {f2(sx)} {f2(sy + 8.89 if not p["lib"]=="pixelctl" else sy+22.86)} 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "{p["fp"]}" (at {f2(sx)} {f2(sy)} 0) (effects (font (size 1.27 1.27)) {hide_fp}))
+    (property "Datasheet" "~" (at {f2(sx)} {f2(sy)} 0) (effects (font (size 1.27 1.27)) hide)){pins_txt}
+    (instances (project "{PROJECT}" (path "/{ROOT}" (reference "{p["ref"]}") (unit 1))))
+  )''')
+    for n, (px, py, pa) in pinpos[key].items():
+        net = p["pins"].get(int(n)) if n.isdigit() else p["pins"].get(n)
+        c, s = math.cos(math.radians(r)), math.sin(math.radians(r))
+        xr, yr = px * c - py * s, px * s + py * c
+        X, Y = round(sx + xr, 2), round(sy - yr, 2)
+        if net is None:
+            if not is_pwr and p["lib"] != "Mechanical":
+                items.append(f'  (no_connect (at {f2(X)} {f2(Y)}) (uuid {U()}))')
+            continue
+        la = (int(pa) + r + 180) % 360
+        just = "right" if la in (180, 270) else "left"
+        items.append(f'  (label "{net}" (at {f2(X)} {f2(Y)} {la}) (fields_autoplaced)\n'
+                     f'    (effects (font (size 1.27 1.27)) (justify {just} bottom)) (uuid {U()}))')
+        nets_check.setdefault(net, []).append(f'{p["ref"]}.{n}')
+
+texts = [
+    ("8-Port 12V Pixel Controller  -  WT32-ETH01 (ESP32 + Ethernet), 74HCT245 Pegelwandler, 8x ATO-Sicherung", 20.32, 17.78, 2.5),
+    ("USB-C: CH340C (3,3V) an UART0, Auto-Reset ueber DTR/RTS. VBUS und Regler-5V per Schottky-Diode ODER-verknuepft.", 20.32, 129.54, 1.5),
+    ("Ports: Pin1 = +12V (abgesichert), Pin2 = DATA (5V), Pin3 = GND.  GPIO-Zuordnung: P1 IO15, P2 IO14, P3 IO12, P4 IO4, P5 IO2, P6 IO5, P7 IO33, P8 IO32", 20.32, 124.46, 1.5),
+]
+for t, x, y, s in texts:
+    items.append(f'  (text "{t}" (at {x} {y} 0) (effects (font (size {s} {s})) (justify left bottom)) (uuid {U()}))')
+
+sch = f'''(kicad_sch (version 20230121) (generator eeschema)
+  (uuid {ROOT})
+  (paper "A3")
+  (title_block (title "8-Port 12V Pixel Controller") (rev "1.0") (date "2026-12-11"))
+  (lib_symbols
+{chr(10).join("    " + v for v in libsyms.values())}
+  )
+{chr(10).join(items)}
+  (sheet_instances (path "/" (page "1")))
+)
+'''
+open(f"{OUT}/{PROJECT}.kicad_sch", "w").write(sch)
+
+open(f"{OUT}/sym-lib-table", "w").write(
+    '(sym_lib_table\n  (lib (name "pixelctl")(type "KiCad")(uri "${KIPRJMOD}/pixelctl.kicad_sym")(options "")(descr ""))\n)\n')
+open(f"{OUT}/fp-lib-table", "w").write(
+    '(fp_lib_table\n  (lib (name "pixelctl")(type "KiCad")(uri "${KIPRJMOD}/pixelctl.pretty")(options "")(descr ""))\n)\n')
+
+# uuids for PCB linkage
+import json
+json.dump({p["ref"]: p["uuid"] for p in parts_}, open(f"{OUT}/.uuids.json", "w"))
+json.dump(nets_check, open(f"{OUT}/.nets.json", "w"), indent=0)
+print("symbols:", len(parts_), "nets:", len(nets_check))
