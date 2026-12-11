@@ -1,7 +1,7 @@
 """Generate KiCad 7 project: symbol lib, footprint, schematic (label-connected)."""
 import math, os, re, sys, uuid
 sys.path.insert(0, os.path.dirname(__file__))
-from design import PROJECT, WT32_PINS, parts
+from design import PROJECT, WT32_PINS, parts, VARIANT
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
@@ -118,6 +118,8 @@ for p in parts_:
 
 texts = [
     ("8-Port 12V Pixel Controller  -  WT32-ETH01 (ESP32 + Ethernet), 74HCT245 Pegelwandler, 8x ATO-Sicherung", 20.32, 17.78, 2.5),
+    ({"base": "", "V1": "Verpolungsschutz V1: Hauptsicherung F9 (30A) + TVS D13 (SMCJ15A). Bei Verpolung leitet D13 und F9 loest aus.",
+      "V4": "Verpolungsschutz V4: Ideal-Diode LM74700-Q1 + 2x N-FET (IRFB7430) parallel im Pluspfad, TVS D13 am Ausgang."}[VARIANT] or " ", 20.32, 241.3, 1.5),
     ("USB-C: CH340C (3,3V) an UART0, Auto-Reset ueber DTR/RTS. VBUS und Regler-5V per Schottky-Diode ODER-verknuepft.", 20.32, 129.54, 1.5),
     ("Ports: Pin1 = +12V (abgesichert), Pin2 = DATA (5V), Pin3 = GND.  GPIO-Zuordnung: P1 IO15, P2 IO14, P3 IO12, P4 IO4, P5 IO2, P6 IO5, P7 IO33, P8 IO32", 20.32, 124.46, 1.5),
 ]

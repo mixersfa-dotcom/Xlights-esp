@@ -4,6 +4,17 @@ Eigener Nachbau eines 8-Port-Pixel-Controllers nach Foto: gleiche Funktion, eige
 
 **Stand: rev 1.2.** Unabhängig geprüft, aber noch nicht gebaut und nicht elektrisch getestet.
 
+## Varianten mit Verpolungsschutz
+
+Neben der Basis (rev 1.2, ohne Verpolungsschutz) gibt es zwei Varianten. Sie unterscheiden sich nur in der Einspeisung; bei beiden sitzt die Klemme oben rechts:
+
+| Ordner | Schutz | Vorteil | Nachteil |
+|---|---|---|---|
+| `varianten/V1_Sicherung_TVS/` | Hauptsicherung 30 A + TVS-Diode quer | einfach, billig, kein Verlust, zusätzlich Überspannungsschutz | Gesamtstrom max. 30 A, nach Verpolung Sicherung tauschen |
+| `varianten/V4_Ideal-Diode/` | LM74700-Q1 + 2 N-FETs | kein Verschleiß, ca. 1 W Verlust bei 40 A, sperrt auch Rückstrom | mehr Bauteile, SMD-Controller |
+
+Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsdaten und eine eigene README. Erzeugt werden sie mit `VARIANT=V1 OUT=out_V1 generator/build.sh` (bzw. `V4`).
+
 ## Inhalt
 
 | Ordner/Datei | Was |

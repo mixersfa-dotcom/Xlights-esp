@@ -1,6 +1,8 @@
 """Single source of truth: parts, nets, footprints for the 8-port 12V pixel controller."""
 
+import os
 PROJECT = "PixelCtl8"
+VARIANT = os.environ.get("VARIANT", "base")   # base | V1 (Sicherung+TVS) | V4 (Ideal-Diode)
 
 # GPIO -> port mapping (3.3V side), WT32-ETH01 physical pin numbers
 #   port: (gpio label, module pin)
@@ -69,7 +71,7 @@ def parts():
     add("U2", "74xx", "74LS245", "74HCT245", FP["DIP20"], u2, (165.1, 81.28))
 
     # --- power
-    add("J1", "Connector", "Screw_Terminal_01x02", "12V IN", FP["VIN"], {1: "+12V", 2: "GND"}, (25.4, 40.64))
+    add("J1", "Connector", "Screw_Terminal_01x02", "12V IN", FP["VIN"], {1: "+12V" if VARIANT == "base" else "+12V_IN", 2: "GND"}, (25.4, 40.64))
     add("C1", "Device", "C_Polarized", "1000uF/25V", FP["CP10"], {1: "+12V", 2: "GND"}, (45.72, 40.64))
     add("U3", "Regulator_Switching", "R-78E5.0-0.5", "R-78E5.0-1.0", FP["REG"], {1: "+12V", 2: "GND", 3: "+5V_REG"}, (101.6, 38.1))
     add("C2", "Device", "C_Polarized", "10uF/25V", FP["CP5"], {1: "+12V", 2: "GND"}, (83.82, 40.64))
@@ -122,6 +124,20 @@ def parts():
         add(f"J{10+k}", "Connector", "Screw_Terminal_01x03", f"PORT{k}", FP["PORT"],
             {1: f"V{k}", 2: f"DATA{k}", 3: "GND"}, (x + 5.08, 213.36))
 
+    # --- reverse-polarity protection variants
+    if VARIANT != "base":
+        add("#FLG03", "power", "PWR_FLAG", "PWR_FLAG", "", {1: "+12V_IN"}, (20.32, 248.92))
+        add("D13", "Device", "D_Zener", "SMCJ15A", "Diode_SMD:D_SMC", {1: "+12V", 2: "GND"}, (152.4, 256.54))
+    if VARIANT == "V1":
+        add("F9", "Device", "Fuse", "30A ATO", FP["FUSE"], {1: "+12V_IN", 2: "+12V"}, (40.64, 256.54))
+    if VARIANT == "V4":
+        add("U5", "Power_Management", "LM74700", "LM74700-Q1 DBV", "Package_TO_SOT_SMD:SOT-23-6",
+            {1: "VCAP", 2: "GND", 3: "+12V_IN", 4: "+12V", 5: "GATE", 6: "+12V_IN"}, (66.04, 256.54))
+        add("C8", "Device", "C", "100nF", FP["C0805"], {1: "VCAP", 2: "+12V_IN"}, (35.56, 256.54))
+        add("Q3", "Device", "Q_NMOS_GDS", "IRFB7430", "Package_TO_SOT_THT:TO-220-3_Vertical",
+            {1: "GATE", 2: "+12V", 3: "+12V_IN"}, (101.6, 256.54))
+        add("Q4", "Device", "Q_NMOS_GDS", "IRFB7430", "Package_TO_SOT_THT:TO-220-3_Vertical",
+            {1: "GATE", 2: "+12V", 3: "+12V_IN"}, (124.46, 256.54))
     for i in range(1, 5):
         add(f"H{i}", "Mechanical", "MountingHole", "M3", FP["MH"], {}, (284.48 + i * 12.7, 33.02))
     return P

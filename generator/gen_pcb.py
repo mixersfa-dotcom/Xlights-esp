@@ -4,7 +4,7 @@ import json, os, sys
 import xml.etree.ElementTree as ET
 import pcbnew as P
 sys.path.insert(0, os.path.dirname(__file__))
-from design import PROJECT, parts
+from design import PROJECT, parts, VARIANT
 
 D, NETXML, STAGE = sys.argv[1], sys.argv[2], sys.argv[3]
 PCBF = f"{D}/{PROJECT}.kicad_pcb"
@@ -13,6 +13,12 @@ V = lambda x, y: P.VECTOR2I(mm(x), mm(y))
 W, H = 194.0, 100.0
 PX = lambda k: 12 + 22.5 * (k - 1)          # port k pad1 x
 BAND = [(4, 56), (112, 56), (112, 44), (191, 44), (191, 74.5), (4, 74.5)]   # +12V copper area (top)
+if VARIANT == "V1":   # main zone reaches up to the fuse output pad
+    BAND = [(4, 56), (112, 56), (112, 44), (165.4, 44), (165.4, 40.2), (174.4, 40.2), (174.4, 44),
+            (191, 44), (191, 74.5), (4, 74.5)]
+VIN = {"V1": [(163, 27.6), (191, 27.6), (191, 43.4), (175, 43.4), (175, 39.6), (163, 39.6)],
+       "V4": [(160, 24.8), (175, 24.8), (175, 27.6), (191, 27.6), (191, 43.4), (160, 43.4)]}.get(VARIANT)
+DRAIN = [(160.6, 37.3), (178, 37.3), (178, 56), (160.6, 56)]   # V4: B.Cu +12V under the FET drains
 ANT = [(59.5, 14.5), (66.5, 14.5), (66.5, 41.5), (59.5, 41.5)]          # module antenna end
 
 
@@ -43,7 +49,7 @@ def zone(b, pts, layer, net=None, prio=0, rule=False, name=""):
         z.SetMinThickness(mm(0.3))
         z.SetThermalReliefGap(mm(0.4))
         z.SetThermalReliefSpokeWidth(mm(0.8))
-        z.SetPadConnection(P.ZONE_CONNECTION_FULL if net == "+12V" else P.ZONE_CONNECTION_THERMAL)
+        z.SetPadConnection(P.ZONE_CONNECTION_FULL if net in ("+12V", "+12V_IN") else P.ZONE_CONNECTION_THERMAL)
         z.SetZoneName(name)
     b.Add(z)
     return z
@@ -116,9 +122,12 @@ if STAGE == "place":
           "J4": (125, 3.65, 180), "U4": (125, 21, 270), "C21": (132.6, 21, 90),
           "R21": (126.75, 12.4, 270), "R22": (123.25, 12.4, 270), "D11": (135, 12, 180),
           "Q1": (57.5, 43.9, 0), "Q2": (51.5, 43.9, 0), "R23": (61.5, 44, 90), "R24": (46.5, 44, 90),
-          "D12": (158, 41.5, 0), "RN1": (73, 20, 270), "C5": (14, 9, 0),
+          "D12": (158, 41.5, 0) if VARIANT == "base" else (156, 42.5, 0),
+          "F9": (170, 34, 270), "D13": (178.5, 47.5, 0),
+          "U5": (168, 30, 0), "C8": (168, 26.6, 0), "Q3": (164, 41, 90), "Q4": (171, 41, 90), "RN1": (73, 20, 270), "C5": (14, 9, 0),
           "C6": (133, 15.6, 270), "C7": (64.6, 50.2, 90),
-          "J1": (184, 51, 90), "C1": (163, 51, 0), "C2": (128, 51, 0), "U3": (138, 51, 0),
+          "J1": (184, 51, 90) if VARIANT == "base" else (184, 33, 90),
+          "C1": (163, 51, 0) if VARIANT == "base" else (155, 51, 0), "C2": (128, 51, 0), "U3": (138, 51, 0),
           "C3": (150, 38, 0), "C1x": None,
           "R9": (120, 50, 270), "D9": (122.54, 37, 180),
           "H1": (4, 4, 0), "H2": (190, 4, 0), "H3": (4, 96, 0), "H4": (190, 96, 0)}
@@ -152,6 +161,10 @@ if STAGE == "place":
         ref = p["ref"]
         if ref[0] == "H" or ref == "D9" or (ref.startswith("J") and len(ref) == 3):
             fp.Reference().SetVisible(False)
+        if ref == "U5":
+            fp.Reference().SetPosition(V(172.2, 30.0))
+        if ref == "C8":
+            fp.Reference().SetPosition(V(164.2, 26.6))
         if ref == "D11":
             fp.Reference().SetPosition(V(138.6, 10.2))
         if ref in ("Q1", "Q2"):
@@ -211,8 +224,9 @@ if STAGE == "place":
     track(b, nets["GND"], [(128.25, Y), (128.25, 8.6), (129.6, 9.3)], 0.3); via("GND", 129.6, 9.3)
     track(b, nets["GND"], [(121.75, Y), (121.75, 8.6), (120.9, 9.4)], 0.3); via("GND", 120.9, 9.4)
 
-    for vx, vy in [(180.5, 38.5), (182, 38.5), (186, 38.5), (187.5, 38.5), (180.5, 43.2), (187.5, 43.2)]:
-        via("GND", vx, vy)
+    jy = 41 if VARIANT == "base" else 23          # J1 GND pad y
+    for vx, dy in [(180.5, -2.5), (182, -2.5), (186, -2.5), (187.5, -2.5), (180.5, 2.2), (187.5, 2.2)]:
+        via("GND", vx, jy + dy)
     # module GND pins: short B.Cu taps so the pour always reaches them
     for gx, y0, y1 in [(36.73, 16.57, 14.3), (31.65, 16.57, 14.3),
                        (26.57, 39.43, 41.7), (49.43, 39.43, 41.7)]:
@@ -220,7 +234,23 @@ if STAGE == "place":
     # regulator GND pad sits between two pads: give the bottom pour a solid tap
     track(b, nets["GND"], [(140.54, 51), (140.54, 54.5)], 0.8, P.B_Cu)
     track(b, nets["GND"], [(130, 51), (130, 54.5)], 0.8, P.B_Cu)
-    track(b, nets["GND"], [(168, 51), (168, 56)], 1.0, P.B_Cu)
+    cx1 = 168 if VARIANT == "base" else 160
+    track(b, nets["GND"], [(cx1, 51), (cx1, 56)], 1.0, P.B_Cu)
+    if VARIANT != "base":   # TVS anode to the GND pour
+        track(b, nets["GND"], [(181.9, 47.5), (184.4, 47.5)], 1.0)
+        for vy in (46.3, 47.5, 48.7):
+            via("GND", 184.4, vy)
+    if VARIANT == "V4":
+        track(b, nets["+12V"], [(169.1375, 30.95), (169.1375, 38.46), (171, 38.46)], 0.3)   # CATHODE sense at Q4 drain
+        track(b, nets["GND"], [(166.8625, 30.0), (165.2, 30.0)], 0.3); via("GND", 165.2, 30.0)
+        track(b, nets["VCAP"], [(166.8625, 29.05), (166.8625, 27.6), (167.05, 26.6)], 0.3)
+        for i in range(10):                                   # B.Cu drain copper -> top +12V zone
+            for j in range(8):
+                vx, vy = 162.6 + 1.6 * i, 45.2 + 1.5 * j
+                if vx > 172.6 and vy < 50.5:                  # keep clear of D13 cathode pad
+                    continue
+                v = P.PCB_VIA(b); v.SetPosition(V(vx, vy)); v.SetWidth(mm(0.8)); v.SetDrill(mm(0.4))
+                v.SetNet(nets["+12V"]); v.SetLocked(True); b.Add(v)
 
     # routing keepouts (removed again after autorouting)
     zone(b, BAND, P.F_Cu, rule=True, name="route_keepout")
@@ -229,13 +259,18 @@ if STAGE == "place":
     za.SetLayerSet(P.LSET(P.F_Cu).AddLayer(P.B_Cu))
 
     # silkscreen
-    text(b, "8-PORT 12V PIXEL CONTROLLER", 165, 14, 2.0, bold=True)
-    text(b, "WT32-ETH01  |  WLED / ESPixelStick  |  rev 1.2", 165, 18, 1.2)
+    ty = (14, 18) if VARIANT == "base" else (12, 15.5)
+    rev = {"base": "rev 1.2", "V1": "rev 1.3-V1 (Fuse+TVS)", "V4": "rev 1.3-V4 (Ideal-Diode)"}[VARIANT]
+    text(b, "8-PORT 12V PIXEL CONTROLLER", 165, ty[0], 2.0, bold=True)
+    text(b, ("WT32-ETH01  |  WLED / ESPixelStick  |  " if VARIANT == "base" else "WT32-ETH01  |  WLED  |  ") + rev, 165, ty[1], 1.2)
     text(b, "USB-C", 117, 6, 1.0)
     text(b, "Ethernet", 7, 28, 1.2, rot=90)
-    text(b, "+12V", 178, 51, 1.5, rot=90, bold=True)
-    text(b, "GND", 178, 41, 1.5, rot=90, bold=True)
-    text(b, "12V IN", 184, 31, 1.5, bold=True)
+    jy1 = 51 if VARIANT == "base" else 33
+    text(b, "+12V", 178, jy1, 1.5, rot=90, bold=True)
+    text(b, "GND", 178, jy1 - 10, 1.5, rot=90, bold=True)
+    text(b, "12V IN", 184, 31, 1.5, bold=True) if VARIANT == "base" else text(b, "12V IN", 170.5, 22.5, 1.5, bold=True)
+    if VARIANT == "V1":
+        text(b, "30A", 166, 38.5, 1.2, rot=90)
     text(b, "EXP: 3V3 GND IO17 IO36 IO39", 33, 11, 1.0)
     text(b, "BOOT", 45.75, 55.2, 1.0); text(b, "RESET", 57.75, 55.2, 1.0)
     text(b, "PWR", 126, 36, 1.0)
@@ -257,8 +292,14 @@ elif STAGE == "finish":
     for fp in b.GetFootprints():
         for pad in fp.Pads():
             NETCODE[pad.GetNetname()] = pad.GetNetCode()
-    nets = {n: n for n in ("+12V", "GND")}
+    nets = {n: n for n in ("+12V", "GND", "+12V_IN")}
     zone(b, BAND, P.F_Cu, nets["+12V"], prio=2, name="12V_bus")
+    if VIN:
+        zone(b, VIN, P.F_Cu, "+12V_IN", prio=3, name="12V_IN_top")
+        if VARIANT == "V1":
+            zone(b, VIN, P.B_Cu, "+12V_IN", prio=3, name="12V_IN_bot")
+    if VARIANT == "V4":
+        zone(b, DRAIN, P.B_Cu, "+12V", prio=3, name="12V_drain_bot")
     edge = [(0.5, 0.5), (W - 0.5, 0.5), (W - 0.5, H - 0.5), (0.5, H - 0.5)]
     zone(b, edge, P.F_Cu, nets["GND"], prio=0, name="GND_top")
     zone(b, edge, P.B_Cu, nets["GND"], prio=0, name="GND_bot")

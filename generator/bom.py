@@ -16,6 +16,10 @@ desc = {
  "CH340C": "USB-UART CH340C, SOIC-16 (interner Takt, kein Quarz noetig)",
  "MMBT3904": "NPN MMBT3904, SOT-23", "5k1": "Widerstand 5,1k 0805",
  "SS14": "Schottky-Diode SS14 (1A 40V), SMA", "4.7uF": "Keramik 4,7uF 10V 0805", "1uF": "Keramik 1uF 0805",
+ "30A ATO": "ATO-Sicherungshalter Print 2-polig, Nennstrom >= 30A pruefen (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung 30A",
+ "SMCJ15A": "TVS-Diode unidirektional 15V, 1500W, SMC (DO-214AB), Kathode an +12V",
+ "LM74700-Q1 DBV": "Ideal-Diode-Controller TI LM74700-Q1, SOT-23-6 (DBV)",
+ "IRFB7430": "N-MOSFET 40V, ~1,3 mOhm, TO-220 (IRFB7430 oder aehnlich, <= 2 mOhm)",
  "PORT": "Phoenix MSTBA 2,5/3-G-5,08 Stiftleiste + Stecker MSTB 2,5/3-ST-5,08 (oder 2EDG 5,08 3-pol.)",
 }
 g = collections.OrderedDict()

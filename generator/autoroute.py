@@ -133,7 +133,7 @@ edge = np.zeros((GH, GW), np.uint8)
 m = int(math.ceil(g(0.6)))
 edge[:m, :] = edge[-m:, :] = 1; edge[:, :m] = edge[:, -m:] = 1
 
-ORDER = (["+5V", "+5V_REG", "+3V3", "IO0", "EN", "DTR", "RTS", "QB1", "QB2"] + [f"DIN{k}" for k in range(1, 9)] + [f"DSH{k}" for k in range(1, 9)]
+ORDER = (["GATE", "+5V", "+5V_REG", "+3V3", "IO0", "EN", "DTR", "RTS", "QB1", "QB2"] + [f"DIN{k}" for k in range(1, 9)] + [f"DSH{k}" for k in range(1, 9)]
          + [f"DATA{k}" for k in range(1, 9)] + [f"LED{k}" for k in range(1, 9)]
          + ["PWRLED", "TXD0", "RXD0", "IO17", "IO36", "IO39"])
 WIDTH = {"+5V": 0.8, "+5V_REG": 0.8, "VBUS": 0.6, "+3V3": 0.5, "USB_DP": 0.25, "USB_DM": 0.25, "CC1": 0.25, "CC2": 0.25}
@@ -143,7 +143,10 @@ if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
 path_buf = np.zeros(2 * GW * GH, np.int32)
 
 for name in ORDER:
-    net = b.FindNet(name); nc = net.GetNetCode()
+    net = b.FindNet(name)
+    if net is None:
+        continue
+    nc = net.GetNetCode()
     seen, npads = set(), []
     for p in pads:          # duplicate pad numbers (switch legs) are internally connected: route one
         if p.GetNetCode() == nc:

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-cd /home/claude/out
+cd /home/claude/${OUT:-out}
 rm -rf fab && mkdir -p fab/gerber
 P=PixelCtl8/PixelCtl8.kicad_pcb
 kicad-cli pcb export gerbers -o fab/gerber/ -l "F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts" --subtract-soldermask $P >/dev/null 2>&1
