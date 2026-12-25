@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # PixelCtl8 – Variante V4: Verpolungsschutz mit Ideal-Diode (LM74700-Q1)
 
 Basiert auf rev 1.2 (USB-C, Review-Korrekturen), ausgelegt für JLCPCB mit 2 oz Kupfer. Geändert ist nur die Einspeisung. Bestelloptionen siehe Haupt-README.

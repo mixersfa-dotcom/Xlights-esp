@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # PixelCtl8: 8-Port-12-V-Pixel-Controller (WT32-ETH01, USB-C)
 
 Eigener Nachbau eines 8-Port-Pixel-Controllers nach Foto: gleiche Funktion, eigenes Layout, ohne fremdes Logo und fremde Beschriftung. Für WLED, ESPixelStick und xLights.
