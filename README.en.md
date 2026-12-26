@@ -16,14 +16,19 @@ Own re-design of an 8-port pixel controller based on a photo: same function, own
 
 ## Variants with reverse polarity protection
 
-Besides the base (rev 1.2, without reverse polarity protection) there are two variants. They differ only in the power input; on both the terminal sits at the top right:
+Besides the base (rev 1.2, without reverse polarity protection) there are three variants. V1 and V4 differ only in the power input (terminal at the top right). V5 is a larger redesign that runs entirely on 5 V or entirely on 12 V, selected by jumpers:
 
 | Folder | Protection | Advantage | Disadvantage |
 |---|---|---|---|
 | `varianten/V1_Sicherung_TVS/` | Main fuse 30 A + TVS diode across | simple, cheap, no loss, additional overvoltage protection | total current max. 30 A, replace the fuse after reverse polarity |
 | `varianten/V4_Ideal-Diode/` | LM74700-Q1 + 2 N-FETs | no wear, approx. 1 W loss at 40 A, also blocks reverse current | more parts, SMD controller |
+| `varianten/V5_5V-oder-12V/` | LM74800-Q1 + 2 N-FETs + 25 A per input | 5 V or 12 V by jumper, 2 × 20 A, also protects against excessive voltage | larger (194 × 125 mm), more parts, SMD controller |
 
-Each variant folder contains a complete KiCad project, the manufacturing data and its own README ([V1](varianten/V1_Sicherung_TVS/README.en.md), [V4](varianten/V4_Ideal-Diode/README.en.md)). They are generated with `VARIANT=V1 OUT=out_V1 generator/build.sh` (or `V4`).
+Each variant folder contains a complete KiCad project, the manufacturing data and its own README ([V1](varianten/V1_Sicherung_TVS/README.en.md), [V4](varianten/V4_Ideal-Diode/README.en.md), [V5](varianten/V5_5V-oder-12V/README.en.md)). They are generated with `VARIANT=V1 OUT=out_V1 generator/build.sh` (or `V4`).
+
+## Power injection
+
+Long strings need power injection. The [PixelPower10](einspeisung/PixelPower10/README.en.md) board does this: one power supply, 10 individually fused outputs, assembled for 5 V or 12 V.
 
 ## Contents
 
@@ -32,7 +37,7 @@ Each variant folder contains a complete KiCad project, the manufacturing data an
 | `PixelCtl8/` | KiCad project (schematic, PCB, own library for the WT32-ETH01). Created with KiCad 7, also opens in 8/9 |
 | `fab/PixelCtl8_Gerber_JLCPCB.zip` | Manufacturing data (Gerber + drill data) |
 | `fab/PixelCtl8_BOM.csv` | Bill of materials (semicolon-separated) |
-| `PixelCtl8_Stuecklisten.xlsx` | All BOMs (base, V1, V4) as Excel, one sheet per variant, with quantity calculator for several boards |
+| `PixelCtl8_Stuecklisten.xlsx` | All BOMs (base, V1, V4, V5) as Excel, one sheet per variant, with quantity calculator for several boards |
 | `fab/PixelCtl8_Bestueckung_SMD.csv` | Placement file (positions) of the SMD parts in KiCad format |
 | `fab/JLCPCB_BOM.csv`, `fab/JLCPCB_CPL.csv` | SMD BOM and placement file in JLCPCB format |
 | `fab/*.pdf`, `fab/Vorschau_*.png`, `fab/DRC_Report.txt` | Schematic, assembly drawing, preview images, DRC report |
@@ -65,7 +70,7 @@ In WLED select "WT32-ETH01" under *Ethernet Type* and set up the 8 outputs with 
 
 ## Ordering at JLCPCB
 
-All three boards (base, V1, V4) are designed to the JLCPCB rules for 2 layers with 2 oz copper. The rules are also stored in the KiCad project so that KiCad's DRC checks against them:
+All four boards (base, V1, V4, V5) are designed to the JLCPCB rules for 2 layers with 2 oz copper. The rules are also stored in the KiCad project so that KiCad's DRC checks against them:
 
 | Rule (JLCPCB, 2 oz) | Board |
 |---|---|

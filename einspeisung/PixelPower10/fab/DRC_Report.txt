@@ -1,0 +1,160 @@
+** Drc report for out_PWR/PixelCtl8/PixelPower10.kicad_pcb **
+** Created on 2026-12-26 23:09:13 **
+
+** Found 50 DRC violations **
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.8000 mm, 59.5000 mm): Footprint R18
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(53.2000 mm, 84.0000 mm): Footprint J14
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(100.1400 mm, 74.2000 mm): Footprint D17
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(13.6000 mm, 42.0000 mm): Footprint F11
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(44.8000 mm, 59.5000 mm): Footprint R13
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(126.5400 mm, 74.2000 mm): Footprint D19
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(34.1400 mm, 74.2000 mm): Footprint D12
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(42.0000 mm, 24.0000 mm): Footprint F1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(95.0000 mm, 26.0000 mm): Footprint R1
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(132.4000 mm, 84.0000 mm): Footprint J20
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(146.0000 mm, 4.0000 mm): Footprint H2
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(137.2000 mm, 59.5000 mm): Footprint R20
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(119.2000 mm, 42.0000 mm): Footprint F19
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(113.3400 mm, 74.2000 mm): Footprint D18
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(97.5400 mm, 10.5000 mm): Footprint D2
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(119.2000 mm, 84.0000 mm): Footprint J19
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(146.0000 mm, 94.0000 mm): Footprint H4
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(4.0000 mm, 4.0000 mm): Footprint H1
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(79.6000 mm, 84.0000 mm): Footprint J16
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(53.2000 mm, 42.0000 mm): Footprint F14
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(71.2000 mm, 59.5000 mm): Footprint R15
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(106.0000 mm, 84.0000 mm): Footprint J18
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(73.7400 mm, 74.2000 mm): Footprint D15
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(40.0000 mm, 42.0000 mm): Footprint F13
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(132.4000 mm, 42.0000 mm): Footprint F20
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(84.4000 mm, 59.5000 mm): Footprint R16
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(124.0000 mm, 59.5000 mm): Footprint R19
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(18.4000 mm, 59.5000 mm): Footprint R11
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(13.6000 mm, 84.0000 mm): Footprint J11
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(66.4000 mm, 84.0000 mm): Footprint J15
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(26.8000 mm, 42.0000 mm): Footprint F12
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(47.3400 mm, 74.2000 mm): Footprint D13
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(40.0000 mm, 84.0000 mm): Footprint J13
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(66.4000 mm, 42.0000 mm): Footprint F15
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(60.5400 mm, 74.2000 mm): Footprint D14
+[lib_footprint_issues]: The current configuration does not include the library 'MountingHole'.
+    Local override; Severity: warning
+    @(4.0000 mm, 94.0000 mm): Footprint H3
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(86.9400 mm, 74.2000 mm): Footprint D16
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(20.9400 mm, 74.2000 mm): Footprint D11
+[lib_footprint_issues]: The current configuration does not include the library 'TerminalBlock_Dinkle'.
+    Local override; Severity: warning
+    @(52.0000 mm, 10.0000 mm): Footprint J1
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(26.8000 mm, 84.0000 mm): Footprint J12
+[lib_footprint_issues]: The current configuration does not include the library 'LED_THT'.
+    Local override; Severity: warning
+    @(139.7400 mm, 74.2000 mm): Footprint D20
+[lib_footprint_issues]: The current configuration does not include the library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(70.0000 mm, 21.0000 mm): Footprint C1
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(106.0000 mm, 42.0000 mm): Footprint F18
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(58.0000 mm, 59.5000 mm): Footprint R14
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(92.8000 mm, 42.0000 mm): Footprint F17
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(97.6000 mm, 59.5000 mm): Footprint R17
+[lib_footprint_issues]: The current configuration does not include the library 'Fuse'.
+    Local override; Severity: warning
+    @(79.6000 mm, 42.0000 mm): Footprint F16
+[lib_footprint_issues]: The current configuration does not include the library 'Connector_Phoenix_MSTB'.
+    Local override; Severity: warning
+    @(92.8000 mm, 84.0000 mm): Footprint J17
+[lib_footprint_issues]: The current configuration does not include the library 'Diode_THT'.
+    Local override; Severity: warning
+    @(86.0000 mm, 26.0000 mm): Footprint D1
+[lib_footprint_issues]: The current configuration does not include the library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(31.6000 mm, 59.5000 mm): Footprint R12
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

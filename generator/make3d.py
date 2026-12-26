@@ -5,7 +5,8 @@ import pcbnew as P
 
 OUT = sys.argv[1]
 MODELDIR = "/tmp/p3d/usr/share/kicad/3dmodels"
-BOARDS = {"base": "/home/claude/out", "V1": "/home/claude/out_V1", "V4": "/home/claude/out_V4"}
+BOARDS = {"base": "/home/claude/out", "V1": "/home/claude/out_V1", "V4": "/home/claude/out_V4", "V5": "/home/claude/out_V5", "PWR": "/home/claude/out_PWR"}
+ONLY = os.environ.get("ONLY", "").split()      # z. B. ONLY=V5: nur diese Platine neu, Rest aus OUT uebernehmen
 PX = 10            # texture pixels per mm
 os.makedirs(OUT, exist_ok=True)
 
@@ -51,7 +52,8 @@ def parse_wrl(path):
 
 def texture(board, side, path):
     """Black solder mask, HASL pads, white silk, dark drill holes."""
-    W, H = 194, 100
+    bb = P.LoadBoard(board).GetBoardEdgesBoundingBox()
+    W, H = round(P.ToMM(bb.GetWidth())), round(P.ToMM(bb.GetHeight()))
     w, h = W * PX, H * PX
     RW = 2400
     def render(layers):
@@ -91,10 +93,15 @@ def texture(board, side, path):
 
 
 PROC = {"WT32-ETH01_Socket": "wt32", "Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin": "fuse",
-        "TerminalBlock_Dinkle_DT-55-B01X-02_P10.00mm": "dinkle", "USB_C_Receptacle_HRO_TYPE-C-31-M-12": "usbc"}
+        "TerminalBlock_Dinkle_DT-55-B01X-02_P10.00mm": "dinkle", "USB_C_Receptacle_HRO_TYPE-C-31-M-12": "usbc",
+        "TI_WSON-12_DRR0012E": "wson", "Pololu_S13VxF5": "pololu"}
 models, boards = {}, {}
+if ONLY:
+    models, boards = json.load(open(f"{OUT}/models.json")), json.load(open(f"{OUT}/boards.json"))
 for key, d in BOARDS.items():
-    pcb = f"{d}/PixelCtl8/PixelCtl8.kicad_pcb"
+    if ONLY and key not in ONLY:
+        continue
+    pcb = f"{d}/PixelPower10/PixelPower10.kicad_pcb" if key == "PWR" else f"{d}/PixelCtl8/PixelCtl8.kicad_pcb"
     b = P.LoadBoard(pcb)
     fps = []
     for fp in b.GetFootprints():
@@ -109,8 +116,8 @@ for key, d in BOARDS.items():
         for m in fp.Models():
             rel = re.sub(r"\$\{KICAD\d_3DMODEL_DIR\}/", "", m.m_Filename)
             f = os.path.join(MODELDIR, rel)
-            if os.path.exists(f):
-                k = os.path.basename(rel)[:-4]
+            k = os.path.basename(rel)[:-4]
+            if k in models or os.path.exists(f):
                 if k not in models:
                     models[k] = parse_wrl(f)
                 e["m"] = k

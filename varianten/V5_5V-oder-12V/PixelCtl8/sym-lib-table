@@ -1,0 +1,3 @@
+(sym_lib_table
+  (lib (name "pixelctl")(type "KiCad")(uri "${KIPRJMOD}/pixelctl.kicad_sym")(options "")(descr ""))
+)

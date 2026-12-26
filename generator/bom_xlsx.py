@@ -1,4 +1,4 @@
-"""All BOMs (base, V1, V4) in one Excel workbook."""
+"""All BOMs (base, V1, V4, V5) in one Excel workbook."""
 import csv, os, subprocess, sys
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -7,7 +7,9 @@ from openpyxl.comments import Comment
 out = sys.argv[1]
 SHEETS = [("Basis rev 1.2", "base", "Basis ohne Verpolungsschutz (rev 1.2)"),
           ("V1 Sicherung+TVS", "V1", "Variante V1: Hauptsicherung 30A + TVS SMCJ15A"),
-          ("V4 Ideal-Diode", "V4", "Variante V4: LM74700-Q1 + 2x N-FET")]
+          ("V4 Ideal-Diode", "V4", "Variante V4: LM74700-Q1 + 2x N-FET"),
+          ("V5 5V oder 12V", "V5", "Variante V5: ganze Platine 5 V oder 12 V (Steckbrücken J5)"),
+          ("PixelPower10", "PWR", "Einspeiseplatine PixelPower10 (5 V oder 12 V)")]
 F = "Arial"
 hdr_fill = PatternFill("solid", start_color="1F3864")
 inp_fill = PatternFill("solid", start_color="FFFF00")
@@ -18,7 +20,7 @@ for name, var, title in SHEETS:
     subprocess.run([sys.executable, "/home/claude/gen/bom.py", tmp], env=dict(os.environ, VARIANT=var), check=True)
     rows = list(csv.reader(open(tmp), delimiter=";"))[1:]
     ws = wb.create_sheet(name)
-    ws["A1"] = f"PixelCtl8 – Stückliste – {title}"; ws["A1"].font = Font(name=F, bold=True, size=13)
+    ws["A1"] = f"Stückliste – {title}"; ws["A1"].font = Font(name=F, bold=True, size=13)
     ws["A2"] = "Anzahl Platinen:"; ws["A2"].font = Font(name=F, bold=True)
     ws["C2"] = 1; ws["C2"].font = Font(name=F, color="0000FF", bold=True); ws["C2"].fill = inp_fill
     ws["C2"].comment = Comment("Eingabe: Anzahl zu bauender Platinen. Die Spalte 'Gesamt' rechnet damit.", "PixelCtl8")

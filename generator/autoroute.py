@@ -76,10 +76,12 @@ def draw_track(L, pts, w, val):
 
 
 hand = {}
+hvias = {}
 origmask = {k: v.copy() for k, v in padmask.items()}
 for t in b.GetTracks():
     s, e = t.GetStart(), t.GetEnd()
     if t.Type() == P.PCB_VIA_T:
+        hvias.setdefault(t.GetNetCode(), []).append((P.ToMM(s.x), P.ToMM(s.y)))
         for i in range(2):
             cv2.circle(netmap[i], (int(round(g(P.ToMM(s.x)))), int(round(g(P.ToMM(s.y))))), int(round(g(P.ToMM(t.GetWidth()) / 2))), t.GetNetCode(), -1)
         continue
@@ -96,6 +98,11 @@ while changed:
     changed = False
     for nc, segs in hand.items():
         npads = [p for p in pads if p.GetNetCode() == nc]
+        for vx, vy in hvias.get(nc, []) if os.environ.get('VARIANT') == 'V5' else []:   # Handvia: Pad auf beiden Lagen erreichbar
+            for p in npads:
+                m = padmask[id(p)]; c = cell(vx, vy)
+                if m[(0,) + c] != m[(1,) + c]:
+                    m[(0,) + c] = m[(1,) + c] = True; changed = True
         for L, x1, y1, x2, y2 in segs:
             for p in npads:
                 m = padmask[id(p)]
@@ -129,19 +136,31 @@ for z in b.Zones():
         if z.IsOnLayer(l):
             cv2.fillPoly(keep[i], [pts], 1, shift=3)
 
+smd = np.zeros((GH, GW), np.uint8)             # V5: keine Durchkontaktierung in SMD-Pads (JLC-Bestueckung)
+if os.environ.get("VARIANT") == "V5":
+    for p in pads:
+        if p.GetAttribute() == P.PAD_ATTRIB_SMD:
+            draw_pad(smd, p, 1)
+    smd = cv2.dilate(smd, disk(g(VIA_D / 2)))
 edge = np.zeros((GH, GW), np.uint8)
 m = int(math.ceil(g(0.6)))
 edge[:m, :] = edge[-m:, :] = 1; edge[:, :m] = edge[:, -m:] = 1
 
-ORDER = (["GATE", "+5V", "+5V_REG", "+3V3", "IO0", "EN", "DTR", "RTS", "QB1", "QB2"] + [f"DIN{k}" for k in range(1, 9)] + [f"DSH{k}" for k in range(1, 9)]
+ORDER = (["GATE", "VLOGIC", "OEA", "OEB", "QBA", "QBB", "SEL_A", "SEL_B", "PWRLEDA", "PWRLEDB", "+5V", "+5V_REG", "+3V3", "IO0", "EN", "DTR", "RTS", "QB1", "QB2"] + [f"DIN{k}" for k in range(1, 9)] + [f"DSH{k}" for k in range(1, 9)]
          + [f"DATA{k}" for k in range(1, 9)] + [f"LED{k}" for k in range(1, 9)]
          + ["PWRLED", "TXD0", "RXD0", "IO17", "IO36", "IO39"])
-WIDTH = {"+5V": 0.8, "+5V_REG": 0.8, "VBUS": 0.6, "+3V3": 0.5, "USB_DP": 0.25, "USB_DM": 0.25, "CC1": 0.25, "CC2": 0.25}
+WIDTH = {"VLOGIC": 0.8, "+5V": 0.8, "+5V_REG": 0.8, "VBUS": 0.6, "+3V3": 0.5, "USB_DP": 0.25, "USB_DM": 0.25, "CC1": 0.25, "CC2": 0.25}
 fails = []
 if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):
     ORDER = open(sys.argv[2]).read().split()
 path_buf = np.zeros(2 * GW * GH, np.int32)
 
+if os.environ.get("SEED", "0") != "0" and len(sys.argv) > 2 and not os.path.exists(sys.argv[2]):
+    import random
+    head, tail = ORDER[:14], ORDER[14:]
+    random.Random(int(os.environ["SEED"])).shuffle(tail); ORDER = head + tail
+if os.environ.get("VARIANT") == "V5":      # 50-MHz-Takt (IO0) immer zuerst, damit er kurz bleibt
+    ORDER = ["IO0"] + [n for n in ORDER if n != "IO0"]
 for name in ORDER:
     net = b.FindNet(name)
     if net is None:
@@ -161,7 +180,7 @@ for name in ORDER:
         obst.append(o)
         blocked[i] = cv2.dilate(o, disk(g(CLR + w / 2) + 0.5)) | cv2.dilate(keep[i], disk(g(w / 2) + 0.5)) | edge
     viablk = (cv2.dilate(obst[0] | obst[1], disk(g(CLR + VIA_D / 2) + 0.5))
-              | cv2.dilate(keep[0] | keep[1], disk(g(VIA_D / 2) + 0.5)) | edge)
+              | cv2.dilate(keep[0] | keep[1], disk(g(VIA_D / 2) + 0.5)) | edge | smd)
     src = padmask[id(npads[0])].astype(np.uint8)
     todo = npads[1:]
     paths = []

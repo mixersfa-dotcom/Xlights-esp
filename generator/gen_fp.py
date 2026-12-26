@@ -1,7 +1,7 @@
 """WT32-ETH01 socket footprint (2x13, 22.86 mm row spacing), own drawing."""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from design import WT32_PINS
+from design import WT32_PINS, VARIANT
 
 out = sys.argv[1] + "/pixelctl.pretty"
 os.makedirs(out, exist_ok=True)
@@ -35,3 +35,30 @@ L += [rect("F.SilkS", -13.11, -27.61, 13.11, 27.61, 0.12),
       ')']
 open(out + "/WT32-ETH01_Socket.kicad_mod", "w").write("\n".join(L) + "\n")
 print("ok")
+
+if VARIANT == "V5":
+    # TI DRR0012E: Pads 0.62 x 0.25, Reihenabstand 2.78, Raster 0.5; Pad 13 = RTN (offen)
+    L = ['(footprint "TI_WSON-12_DRR0012E" (version 20221018) (generator pcbnew) (layer "F.Cu")',
+         '  (descr "TI WSON-12 3x3mm P0.5mm DRR0012E, exposed pad RTN must stay floating")', '  (attr smd)',
+         '  (fp_text reference "REF**" (at 0 -2.6) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
+         '  (fp_text value "LM74800-Q1" (at 0 2.6) (layer "F.Fab") (effects (font (size 0.6 0.6) (thickness 0.1))))']
+    for n in range(1, 13):
+        x, y = (-1.39, -1.25 + 0.5 * (n - 1)) if n < 7 else (1.39, 1.25 - 0.5 * (n - 7))
+        L.append(f'  (pad "{n}" smd roundrect (at {x} {y}) (size 0.62 0.25) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2) (solder_mask_margin 0.03))')
+    L.append('  (pad "13" smd rect (at 0 0) (size 1.3 2.5) (layers "F.Cu" "F.Mask") (solder_mask_margin 0.05))')
+    for y in (-0.62, 0.62):
+        L.append(f'  (pad "" smd rect (at 0 {y}) (size 1.15 1.05) (layers "F.Paste"))')
+    L += [rect("F.Fab", -1.5, -1.5, 1.5, 1.5, 0.1), rect("F.CrtYd", -1.95, -1.75, 1.95, 1.75, 0.05),
+          '  (fp_line (start -1.5 -1.72) (end 1.5 -1.72) (stroke (width 0.16) (type solid)) (layer "F.SilkS"))',
+          '  (fp_line (start -1.5 1.72) (end 1.5 1.72) (stroke (width 0.16) (type solid)) (layer "F.SilkS"))',
+          '  (fp_circle (center -2.1 -1.75) (end -1.98 -1.75) (stroke (width 0.2) (type solid)) (fill solid) (layer "F.SilkS"))', ')']
+    open(out + "/TI_WSON-12_DRR0012E.kicad_mod", "w").write("\n".join(L) + "\n")
+    # Pololu S13V10F5: 1x3 RM2.54, Platine 8.9 x 12.1 mm; Reihenfolge VIN-GND-VOUT
+    L = ['(footprint "Pololu_S13VxF5" (version 20221018) (generator pcbnew) (layer "F.Cu")',
+         '  (descr "Pololu S13V10F5/S13V15F5/S13V20F5 step-up/step-down 5V, 1x3 P2.54mm")', '  (attr through_hole)',
+         '  (fp_text reference "REF**" (at 2.54 -5) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
+         '  (fp_text value "S13V10F5" (at 2.54 -7) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))']
+    for i in range(3):
+        L.append(f'  (pad "{i + 1}" thru_hole {"rect" if i == 0 else "oval"} (at {2.54 * i:.2f} 0) (size 1.8 1.8) (drill 1.02) (layers "*.Cu" "*.Mask"))')
+    L += [rect("F.SilkS", -1.95, -10.85, 7.03, 1.35, 0.16), rect("F.Fab", -1.91, -10.8, 6.99, 1.3, 0.1), rect("F.CrtYd", -2.2, -11.1, 7.28, 1.6, 0.05), ')']
+    open(out + "/Pololu_S13VxF5.kicad_mod", "w").write("\n".join(L) + "\n")
