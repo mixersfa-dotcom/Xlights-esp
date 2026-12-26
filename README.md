@@ -16,14 +16,19 @@ Eigener Nachbau eines 8-Port-Pixel-Controllers nach Foto: gleiche Funktion, eige
 
 ## Varianten mit Verpolungsschutz
 
-Neben der Basis (rev 1.2, ohne Verpolungsschutz) gibt es zwei Varianten. Sie unterscheiden sich nur in der Einspeisung; bei beiden sitzt die Klemme oben rechts:
+Neben der Basis (rev 1.2, ohne Verpolungsschutz) gibt es drei Varianten. V1 und V4 unterscheiden sich nur in der Einspeisung (Klemme oben rechts). V5 ist umfangreicher umgebaut und läuft komplett mit 5 V oder komplett mit 12 V, wählbar per Steckbrücke:
 
 | Ordner | Schutz | Vorteil | Nachteil |
 |---|---|---|---|
 | `varianten/V1_Sicherung_TVS/` | Hauptsicherung 30 A + TVS-Diode quer | einfach, billig, kein Verlust, zusätzlich Überspannungsschutz | Gesamtstrom max. 30 A, nach Verpolung Sicherung tauschen |
 | `varianten/V4_Ideal-Diode/` | LM74700-Q1 + 2 N-FETs | kein Verschleiß, ca. 1 W Verlust bei 40 A, sperrt auch Rückstrom | mehr Bauteile, SMD-Controller |
+| `varianten/V5_5V-oder-12V/` | je Einspeisung LM74800-Q1 + 2 N-FETs + 25 A | 5 V oder 12 V per Steckbrücke, 2 × 20 A, schützt auch gegen zu hohe Spannung | größer (194 × 125 mm), mehr Bauteile, SMD-Controller |
 
-Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsdaten und eine eigene README. Erzeugt werden sie mit `VARIANT=V1 OUT=out_V1 generator/build.sh` (bzw. `V4`).
+Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsdaten und eine eigene README. Erzeugt werden sie mit `VARIANT=V1 OUT=out_V1 generator/build.sh` (bzw. `V4`, `V5`).
+
+## Power Injection
+
+Lange Stränge brauchen Zwischeneinspeisung. Dafür gibt es die Einspeiseplatine [PixelPower10](einspeisung/PixelPower10/README.md): ein Netzteil, 10 einzeln abgesicherte Ausgänge, bestückbar für 5 V oder 12 V.
 
 ## Inhalt
 
@@ -32,7 +37,7 @@ Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsd
 | `PixelCtl8/` | KiCad-Projekt (Schaltplan, Platine, eigene Bibliothek für das WT32-ETH01). Erstellt mit KiCad 7, lässt sich auch in 8/9 öffnen |
 | `fab/PixelCtl8_Gerber_JLCPCB.zip` | Fertigungsdaten (Gerber + Bohrdaten) |
 | `fab/PixelCtl8_BOM.csv` | Stückliste (Semikolon-getrennt) |
-| `PixelCtl8_Stuecklisten.xlsx` | Alle Stücklisten (Basis, V1, V4) als Excel, ein Blatt je Variante, mit Mengenrechner für mehrere Platinen |
+| `PixelCtl8_Stuecklisten.xlsx` | Alle Stücklisten (Basis, V1, V4, V5) als Excel, ein Blatt je Variante, mit Mengenrechner für mehrere Platinen |
 | `fab/PixelCtl8_Bestueckung_SMD.csv` | Bestückungsdatei (Positionen) der SMD-Teile im KiCad-Format |
 | `fab/JLCPCB_BOM.csv`, `fab/JLCPCB_CPL.csv` | SMD-Stückliste und Positionsdatei im JLCPCB-Format |
 | `fab/*.pdf`, `fab/Vorschau_*.png`, `fab/DRC_Report.txt` | Schaltplan, Bestückungsplan, Vorschaubilder, DRC-Bericht |
@@ -65,7 +70,7 @@ In WLED unter *Ethernet Type* „WT32-ETH01“ wählen und die 8 Ausgänge mit d
 
 ## Bestellung bei JLCPCB
 
-Alle drei Platinen (Basis, V1, V4) sind auf die JLCPCB-Regeln für 2 Lagen mit 2 oz Kupfer ausgelegt. Die Regeln sind auch im KiCad-Projekt hinterlegt, damit der DRC in KiCad dagegen prüft:
+Alle vier Platinen (Basis, V1, V4, V5) sind auf die JLCPCB-Regeln für 2 Lagen mit 2 oz Kupfer ausgelegt. Die Regeln sind auch im KiCad-Projekt hinterlegt, damit der DRC in KiCad dagegen prüft:
 
 | Regel (JLCPCB, 2 oz) | Platine |
 |---|---|

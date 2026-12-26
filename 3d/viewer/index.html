@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PixelCtl8 3D-Ansicht</title>
-<meta name="claude:search" content="Interaktive 3D-Ansicht der Platine PixelCtl8, eines 8-Port-12-V-Pixel-Controllers mit WT32-ETH01. Man dreht und zoomt die bestückte Platine, wechselt zwischen Basis, Variante V1 und V4 und schaut von oben, unten oder schräg. Schwarze Platine mit Bauteilmodellen auf dunklem Grund, ähnlich dem 3D-Viewer von KiCad.">
+<meta name="claude:search" content="Interaktive 3D-Ansicht der Platine PixelCtl8, eines 8-Port-12-V-Pixel-Controllers mit WT32-ETH01. Man dreht und zoomt die bestückte Platine, wechselt zwischen Basis, Variante V1, V4, V5 und der Einspeiseplatine PixelPower10 und schaut von oben, unten oder schräg. Schwarze Platine mit Bauteilmodellen auf dunklem Grund, ähnlich dem 3D-Viewer von KiCad.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceef0,#0e1012);--ink:light-dark(#121416,#eef0f2);--mute:light-dark(#5a6168,#9aa3ab);--acc:#e4002b;--btn:light-dark(#fff,#1b1f23);--line:light-dark(#cfd4d9,#2a3036)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -20,7 +20,7 @@ header{max-width:1240px;margin:0 auto;padding:18px 16px 8px;display:flex;flex-wr
 h1{font:700 clamp(26px,4vw,40px)/1.05 "Archivo";font-stretch:112%;margin:0}
 .sub{color:var(--mute);font-size:15px}
 </style>
-<header><h1>PixelCtl8 in 3D</h1><span class="sub">8-Port-12-V-Pixel-Controller · WT32-ETH01 · ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen</span></header>
+<header><h1>PixelCtl8 in 3D</h1><span class="sub">8-Port-Pixel-Controller · WT32-ETH01 · ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen</span></header>
 
 <style>
 #stage{position:relative;height:min(72vh,720px);min-height:380px;background:radial-gradient(ellipse at 50% 40%,light-dark(#fdfdfd,#1d2227),light-dark(#d9dde1,#07090a));border-block:1px solid var(--line)}
@@ -39,9 +39,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <div class="bar">
   <div><div class="lbl">Platine</div><div class="seg" id="boards">
-    <button data-b="base" aria-pressed="true">Basis rev 1.2</button>
+    <button data-b="base" aria-pressed="false">Basis rev 1.2</button>
     <button data-b="V1" aria-pressed="false">V1 Sicherung + TVS</button>
-    <button data-b="V4" aria-pressed="false">V4 Ideal-Diode</button></div></div>
+    <button data-b="V4" aria-pressed="false">V4 Ideal-Diode</button>
+    <button data-b="V5" aria-pressed="true">V5 5 V oder 12 V</button>
+    <button data-b="PWR" aria-pressed="false">PixelPower10 Einspeisung</button></div></div>
   <div><div class="lbl">Ansicht</div><div class="seg" id="views">
     <button data-v="iso" aria-pressed="true">Schräg</button>
     <button data-v="top" aria-pressed="false">Oben</button>
@@ -56,7 +58,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <div class="info">
   <p id="desc"></p>
-  <p><b>Modelle:</b> Original-3D-Modelle aus der KiCad-Bibliothek. Vereinfacht nachgebaut, weil die Bibliothek kein Modell hat: WT32-ETH01-Modul, ATO-Sicherungshalter, Einspeiseklemme und USB-C-Buchse. Lötstopplack schwarz wie beim Vorbild, Pads verzinnt.</p>
+  <p><b>Modelle:</b> Original-3D-Modelle aus der KiCad-Bibliothek. Vereinfacht nachgebaut, weil die Bibliothek kein Modell hat: WT32-ETH01-Modul, ATO-Sicherungshalter, Einspeiseklemme, USB-C-Buchse, LM74800 und das Pololu-Reglermodul. Lötstopplack schwarz wie beim Vorbild, Pads verzinnt.</p>
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -64,11 +66,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 {
-const W = 194, H = 100, T = 1.6;
+const W0 = 194, T = 1.6, DIM = { V5: [194, 125], PWR: [150, 98] };
+let W = W0, H = 100, cur = 'iso';
 const DESC = {
   base: 'Basis rev 1.2: USB-C mit CH340C und Auto-Reset, Einspeiseklemme rechts in der Mitte, ohne Verpolungsschutz.',
   V1: 'Variante V1: Einspeiseklemme oben rechts, dahinter die 30-A-Hauptsicherung (grün) und die TVS-Diode zur 12-V-Fläche.',
-  V4: 'Variante V4: Einspeiseklemme oben rechts, daneben zwei N-FETs im TO-220 und der Ideal-Diode-Controller LM74700.'
+  V4: 'Variante V4: Einspeiseklemme oben rechts, daneben zwei N-FETs im TO-220 und der Ideal-Diode-Controller LM74700.',
+  V5: 'Variante V5: ganze Platine mit 5 V oder 12 V, wählbar über zwei Steckbrücken in der Mitte. Zwei Einspeisungen (links für Ports 1–4, oben für Ports 5–8), jeweils mit 25-A-Sicherung, zwei N-FETs und Schutz-Controller LM74800.',
+  PWR: 'PixelPower10: Einspeiseplatine für ein Netzteil. Klemme oben, dahinter die 30-A-Hauptsicherung (grün), unten zehn einzeln abgesicherte Ausgänge mit LED. Bestückt für 5 V oder 12 V.'
 };
 const stage = document.getElementById('stage'), load = document.getElementById('load');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -140,9 +145,17 @@ function cyl(grp, cx, cy, r, z0, h, color) {
 const PROC = {
   fuse(g, val) {
     box(g, 4.6, 1.2, 19.5, 6, 0, 6, 0x1a1a1a);
-    const col = /30A/.test(val) ? 0x2fa35a : 0xd2a868;
+    const col = /30A/.test(val) ? 0x2fa35a : /25A/.test(val) ? 0xe9ecef : /7,5A/.test(val) ? 0x8a4b2a : 0xd2a868;
     box(g, 4.6, 1.2, 18.8, 5.0, 6, 11, col, { transparent: true, opacity: .9, roughness: .3 });
     box(g, 4.6, 1.2, 7, 5.2, 14, 3, 0xf2f2f2);
+  },
+  wson(g) { box(g, 0, 0, 3, 3, 0, .8, 0x1c1c1c); cyl(g, -1.05, -1.05, .18, .8, .02, 0x8a8a8a); },
+  pololu(g) {
+    box(g, 2.54, 0, 7.4, 2.4, 0, 2.5, 0x151515);
+    box(g, 2.54, -4.75, 8.9, 12.1, 2.5, 1.2, 0x14532d);
+    box(g, 2.54, -6, 4.4, 4.4, 3.7, 2.4, 0x5b6066);
+    box(g, .2, -2.6, 2, 1.3, 3.7, 1, 0xb08d57); box(g, 4.9, -2.6, 2, 1.3, 3.7, 1, 0xb08d57);
+    for (const x of [0, 2.54, 5.08]) { cyl(g, x, 0, .85, 3.7, .05, 0xd8b24a); cyl(g, x, 0, .32, 3.7, 1.2, 0xd8b24a); }
   },
   dinkle(g) {
     box(g, 5, 0, 22.5, 16, 0, 20, 0x2e7d32);
@@ -165,7 +178,12 @@ const PROC = {
   chip(g) { box(g, 3.81, 11.43, 6.35, 25.4, 3.2, 3.3, 0x1c1c1c); }
 };
 
+function resize([w, h]) {
+  W = w; H = h;
+  for (const o of [body, topP, botP]) { o.scale.set(w / W0, 1, h / 100); o.position.x = w / 2; o.position.z = h / 2; }
+}
 function build(key) {
+  resize(DIM[key] || [W0, 100]);
   while (parts.children.length) parts.remove(parts.children[0]);
   for (const f of BOARDS[key]) {
     const g = new THREE.Group();
@@ -180,14 +198,18 @@ function build(key) {
   document.getElementById('desc').textContent = DESC[key];
 }
 
-const VIEWS = { iso: [W / 2 - 70, 135, H / 2 + 150], top: [W / 2, 290, H / 2 + .01], bottom: [W / 2, -290, H / 2 - .01] };
-function view(v) { cam.position.set(...VIEWS[v]); ctl.target.set(W / 2, 0, H / 2); ctl.update(); }
+const VIEWS = { iso: () => [W / 2 - 60, 175, H / 2 + 175], top: () => [W / 2, 290, H / 2 + .01], bottom: () => [W / 2, -290, H / 2 - .01] };
+function view(v) {
+  cur = v; const t = new THREE.Vector3(W / 2, 0, H / 2), p = new THREE.Vector3(...VIEWS[v]()).sub(t);
+  const half = Math.tan(cam.fov * Math.PI / 360), need = 1.08 * Math.max(H / 2 / half, W / 2 / half / cam.aspect);   // passt auch im Hochformat
+  if (v !== 'iso') p.setLength(need); else p.setLength(Math.max(W * 1.47, need + 45));
+  cam.position.copy(t.clone().add(p)); ctl.target.set(W / 2, 0, H / 2); ctl.update(); }
 
 function size() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 const ro = new ResizeObserver(size); ro.observe(stage);
 
 function press(box, btn) { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', b === btn); }
-document.getElementById('boards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press(e.currentTarget, b); build(b.dataset.b); });
+document.getElementById('boards').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press(e.currentTarget, b); build(b.dataset.b); view(cur); });
 document.getElementById('views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; press(e.currentTarget, b); view(b.dataset.v); });
 const pb = document.getElementById('parts');
 pb.addEventListener('click', () => { parts.visible = !parts.visible; pb.setAttribute('aria-pressed', parts.visible); pb.textContent = parts.visible ? 'Ausblenden' : 'Einblenden'; });
@@ -199,7 +221,7 @@ async function getJSON(url) {
 }
 try {
   [MODELS, BOARDS] = await Promise.all([getJSON('models.json'), fetch('boards.json').then(r => r.json())]);
-  build('base'); size(); view('iso'); load.remove();
+  build('V5'); size(); view('iso'); load.remove();
 } catch (err) { load.textContent = 'Die 3D-Daten konnten nicht geladen werden.'; }
 renderer.setAnimationLoop(() => { ctl.update(); renderer.render(scene, cam); });
 }

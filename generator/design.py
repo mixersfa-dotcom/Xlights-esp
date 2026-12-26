@@ -1,8 +1,9 @@
 """Single source of truth: parts, nets, footprints for the 8-port 12V pixel controller."""
 
 import os
-PROJECT = "PixelCtl8"
-VARIANT = os.environ.get("VARIANT", "base")   # base | V1 (Sicherung+TVS) | V4 (Ideal-Diode)
+VARIANT = os.environ.get("VARIANT", "base")
+PROJECT = "PixelPower10" if VARIANT == "PWR" else "PixelCtl8"
+# VARIANT: PWR (Einspeiseplatine) | base | V1 (Sicherung+TVS) | V4 (Ideal-Diode) | V5 (5V oder 12V, Steckbruecken)
 
 # GPIO -> port mapping (3.3V side), WT32-ETH01 physical pin numbers
 #   port: (gpio label, module pin)
@@ -50,6 +51,12 @@ WT32_PINS = {
 
 
 def parts():
+    if VARIANT == "PWR":
+        from design_pwr import parts_pwr
+        return parts_pwr(FP)
+    if VARIANT == "V5":
+        from design_v5 import parts_v5
+        return parts_v5(FP, PORT_GPIO)
     P = []
 
     def add(ref, lib, sym, value, fp, pins, pos, rot=0):
