@@ -7,7 +7,7 @@ OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 SYMDIR = "/usr/share/kicad/symbols"
 import random
-_rng = random.Random(int(os.environ.get("SEED", "0"))) if VARIANT in ("V5", "PWR") else None    # feste UUIDs
+_rng = random.Random(int(os.environ.get("SEED", "0"))) if VARIANT in ("V5", "PWR", "PWR4") else None    # feste UUIDs
 U = lambda: str(uuid.UUID(int=_rng.getrandbits(128), version=4) if _rng else uuid.uuid4())
 ROOT = U()
 
@@ -152,20 +152,23 @@ texts = [
     ("8-Port Pixel Controller V5  -  5 V oder 12 V, waehlbar mit J5" if VARIANT == "V5" else "8-Port 12V Pixel Controller  -  WT32-ETH01 (ESP32 + Ethernet), 74HCT245 Pegelwandler, 8x ATO-Sicherung", 20.32, 17.78, 2.5),
     ({"base": "", "V1": "Verpolungsschutz V1: Hauptsicherung F9 (30A) + TVS D13 (SMCJ15A). Bei Verpolung leitet D13 und F9 loest aus.",
       "V4": "Verpolungsschutz V4: Ideal-Diode LM74700-Q1 + 2x N-FET (IRFB7430) parallel im Pluspfad, TVS D13 am Ausgang.",
-      "V5": "Einspeisung je Bank: 25-A-Sicherung, LM74800-Q1 mit 2x N-FET (Verpolung + Ueberspannung). Spannungswahl J5: beide Bruecken offen = 5 V (Abschaltung ca. 6,2 V), beide gesteckt = 12 V (ca. 14,8 V). RTN-Pad des LM74800 bleibt offen!", "PWR": ""}[VARIANT] or " ", 20.32, 241.3, 1.5),
+      "V5": "Einspeisung je Bank: 25-A-Sicherung, LM74800-Q1 mit 2x N-FET (Verpolung + Ueberspannung). Spannungswahl J5: beide Bruecken offen = 5 V (Abschaltung ca. 6,2 V), beide gesteckt = 12 V (ca. 14,8 V). RTN-Pad des LM74800 bleibt offen!", "PWR": "", "PWR4": ""}[VARIANT] or " ", 20.32, 241.3, 1.5),
     ("USB-C: CH340C (3,3V) an UART0, Auto-Reset ueber DTR/RTS. VBUS und Regler-5V per Schottky-Diode ODER-verknuepft.", 20.32, 129.54, 1.5),
     (("Ganze Platine 5 V ODER 12 V. Einspeisung A = Port 1-4, B = Port 5-8.  Ports: Pin1 = +V (abgesichert)" if VARIANT == "V5" else "Ports: Pin1 = +12V (abgesichert)") + ", Pin2 = DATA (5V), Pin3 = GND.  GPIO-Zuordnung: P1 IO15, P2 IO14, P3 IO12, P4 IO4, P5 IO2, P6 IO5, P7 IO33, P8 IO32", 20.32, 124.46, 1.5),
 ]
 if VARIANT == "PWR":
     texts = [("PixelPower10  -  Einspeiseplatine: 1 Netzteil, 10 abgesicherte Ausgaenge", 20.32, 17.78, 2.5),
              ("Bestueckung fuer 5 V ODER 12 V: siehe README. Dauerstrom gesamt max. 24 A, je Ausgang max. 5 A.", 20.32, 24.13, 1.8)]
+if VARIANT == "PWR4":
+    texts = [("PixelPower4  -  Injektor 4 Kanaele: DATA und GND durchgeschleift, Plus neu eingespeist", 20.32, 17.78, 2.5),
+             ("5 V oder 12 V, gleiche Bestueckung. Dauerstrom gesamt max. 20 A, je Kanal max. 5 A. IN Pin 1 (+) ist absichtlich offen.", 20.32, 24.13, 1.8)]
 for t, x, y, s in texts:
     items.append(f'  (text "{t}" (at {x} {y} 0) (effects (font (size {s} {s})) (justify left bottom)) (uuid {U()}))')
 
 sch = f'''(kicad_sch (version 20230121) (generator eeschema)
   (uuid {ROOT})
   (paper "{"A2" if VARIANT == "V5" else "A3"}")
-  (title_block (title "{"PixelPower10 Einspeiseplatine" if VARIANT == "PWR" else "8-Port Pixel Controller, 5V oder 12V" if VARIANT == "V5" else "8-Port 12V Pixel Controller"}") (rev "{"1.0" if VARIANT == "PWR" else "2.1-V5" if VARIANT == "V5" else "1.0"}") (date "{"2026-12-26" if VARIANT in ("V5", "PWR") else "2026-12-11"}"))
+  (title_block (title "{"PixelPower4 Injektor mit Datendurchgang" if VARIANT == "PWR4" else "PixelPower10 Einspeiseplatine" if VARIANT == "PWR" else "8-Port Pixel Controller, 5V oder 12V" if VARIANT == "V5" else "8-Port 12V Pixel Controller"}") (rev "{"1.0" if VARIANT in ("PWR", "PWR4") else "2.1-V5" if VARIANT == "V5" else "1.0"}") (date "{"2026-12-27" if VARIANT == "PWR4" else "2026-12-26" if VARIANT in ("V5", "PWR") else "2026-12-11"}"))
   (lib_symbols
 {chr(10).join("    " + v for v in libsyms.values())}
   )

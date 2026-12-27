@@ -30,6 +30,8 @@ Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsd
 
 Lange Stränge brauchen Zwischeneinspeisung. Dafür gibt es die Einspeiseplatine [PixelPower10](einspeisung/PixelPower10/README.md): ein Netzteil, 10 einzeln abgesicherte Ausgänge, bestückbar für 5 V oder 12 V.
 
+Mitten im Strang passt der Injektor [PixelPower4](einspeisung/PixelPower4/README.md): 4 Kanäle, Daten und GND laufen durch, Plus wird je Kanal neu und abgesichert eingespeist.
+
 ## Inhalt
 
 | Ordner/Datei | Was |

@@ -24,6 +24,9 @@ desc = {
  "30A MAIN": "ATO-Sicherungshalter Print 2-polig, Nennstrom >= 30A pruefen (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung 30A",
  "7,5A / 5A": "ATO-Sicherungshalter Print 2-polig (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung: 12V = 7,5A, 5V = 5A",
  "DC IN": "Hochstrom-Schraubklemme 2-polig RM10 (Dinkle DT-55 o.ae.)",
+ "25A MAIN": "ATO-Sicherungshalter Print 2-polig, Nennstrom >= 25A pruefen (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung 25A",
+ "1.5KE18A": "TVS-Diode unidirektional DO-201, Ring = Kathode an +V",
+ "CH": "Phoenix MSTBA 2,5/3-G-5,08 Stiftleiste + Stecker MSTB 2,5/3-ST-5,08 (oder 2EDG 5,08 3-pol.)",
  "1.5KE": "TVS-Diode unidirektional DO-201: 12V = 1.5KE18A, 5V = 1.5KE6.8A (Ring = Kathode an +V)",
  "2k2/1k": "Widerstand 1/4W axial: 12V = 2,2 kOhm, 5V = 1 kOhm",
  "OUT": "Phoenix MSTBA 2,5/2-G-5,08 Stiftleiste + Stecker MSTB 2,5/2-ST-5,08 (oder 2EDG 5,08 2-pol.); 5V und 12V unterschiedlich kodieren",
@@ -44,7 +47,7 @@ desc = {
 g = collections.OrderedDict()
 for p in parts():
     if p["ref"].startswith("#") or p["value"] == "M3": continue
-    v = "PORT" if p["value"].startswith("PORT") else "OUT" if p["value"].startswith("OUT") else p["value"]
+    v = "PORT" if p["value"].startswith("PORT") else "CH" if p["value"].startswith("CH") else "OUT" if p["value"].startswith("OUT") else p["value"]
     g.setdefault((v, p["fp"].split(":")[1]), []).append(p["ref"])
 with open(sys.argv[1], 'w', newline='') as f:
     w = csv.writer(f, delimiter=';'); w.writerow(["Anzahl", "Referenzen", "Wert", "Beschreibung", "Footprint"])

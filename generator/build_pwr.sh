@@ -1,12 +1,12 @@
 #!/bin/bash
-# PixelPower10: Schaltplan, Platine, Fertigungsdaten
+# PixelPower10 (Standard) oder PixelPower4 (VARIANT=PWR4): Schaltplan, Platine, Fertigungsdaten
 set -e
-cd /home/claude; export VARIANT=PWR SEED=0; O=${OUT:-out_PWR}; N=PixelPower10; P=$O/PixelCtl8/$N.kicad_pcb
+cd /home/claude; export VARIANT=${VARIANT:-PWR} SEED=0; O=${OUT:-out_$VARIANT}; N=PixelPower10; [ $VARIANT = PWR4 ] && N=PixelPower4; P=$O/PixelCtl8/$N.kicad_pcb
 rm -rf $O; mkdir -p $O/PixelCtl8 $O/fab/gerber
 python3 gen/gen_sch.py $O/PixelCtl8 >/dev/null
 rm -f $O/PixelCtl8/pixelctl.kicad_sym $O/PixelCtl8/*-lib-table
 kicad-cli sch export netlist -o /tmp/net_pwr.xml --format kicadxml $O/PixelCtl8/$N.kicad_sch >/dev/null 2>&1
-/usr/bin/python3 gen/gen_pcb_pwr.py $O/PixelCtl8 /tmp/net_pwr.xml
+/usr/bin/python3 gen/gen_pcb_$(echo $VARIANT | tr A-Z a-z).py $O/PixelCtl8 /tmp/net_pwr.xml
 grep -E "^\*\* Found" /tmp/drc_pwr.rpt; grep -E "^\[" /tmp/drc_pwr.rpt | sed 's/\].*//' | sort | uniq -c
 cd $O; mv PixelCtl8 $N; P=$N/$N.kicad_pcb
 kicad-cli pcb export gerbers -o fab/gerber/ -l "F.Cu,B.Cu,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts" --subtract-soldermask $P >/dev/null 2>&1

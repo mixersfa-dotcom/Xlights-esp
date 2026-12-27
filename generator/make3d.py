@@ -5,7 +5,7 @@ import pcbnew as P
 
 OUT = sys.argv[1]
 MODELDIR = "/tmp/p3d/usr/share/kicad/3dmodels"
-BOARDS = {"base": "/home/claude/out", "V1": "/home/claude/out_V1", "V4": "/home/claude/out_V4", "V5": "/home/claude/out_V5", "PWR": "/home/claude/out_PWR"}
+BOARDS = {"base": "/home/claude/out", "V1": "/home/claude/out_V1", "V4": "/home/claude/out_V4", "V5": "/home/claude/out_V5", "PWR": "/home/claude/out_PWR", "PWR4": "/home/claude/out_PWR4"}
 ONLY = os.environ.get("ONLY", "").split()      # z. B. ONLY=V5: nur diese Platine neu, Rest aus OUT uebernehmen
 PX = 10            # texture pixels per mm
 os.makedirs(OUT, exist_ok=True)
@@ -101,7 +101,7 @@ if ONLY:
 for key, d in BOARDS.items():
     if ONLY and key not in ONLY:
         continue
-    pcb = f"{d}/PixelPower10/PixelPower10.kicad_pcb" if key == "PWR" else f"{d}/PixelCtl8/PixelCtl8.kicad_pcb"
+    pcb = f"{d}/PixelPower10/PixelPower10.kicad_pcb" if key == "PWR" else f"{d}/PixelPower4/PixelPower4.kicad_pcb" if key == "PWR4" else f"{d}/PixelCtl8/PixelCtl8.kicad_pcb"
     b = P.LoadBoard(pcb)
     fps = []
     for fp in b.GetFootprints():
