@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PixelCtl8 3D-Ansicht</title>
-<meta name="claude:search" content="Interaktive 3D-Ansicht der Platine PixelCtl8, eines 8-Port-12-V-Pixel-Controllers mit WT32-ETH01. Man dreht und zoomt die bestückte Platine, wechselt zwischen Basis, Variante V1, V4, V5 und der Einspeiseplatine PixelPower10 und schaut von oben, unten oder schräg. Schwarze Platine mit Bauteilmodellen auf dunklem Grund, ähnlich dem 3D-Viewer von KiCad.">
+<meta name="claude:search" content="Interaktive 3D-Ansicht der Platine PixelCtl8, eines 8-Port-12-V-Pixel-Controllers mit WT32-ETH01. Man dreht und zoomt die bestückte Platine, wechselt zwischen Basis, Variante V1, V4, V5 und den Einspeiseplatinen PixelPower10 und PixelPower4 und schaut von oben, unten oder schräg. Schwarze Platine mit Bauteilmodellen auf dunklem Grund, ähnlich dem 3D-Viewer von KiCad.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eceef0,#0e1012);--ink:light-dark(#121416,#eef0f2);--mute:light-dark(#5a6168,#9aa3ab);--acc:#e4002b;--btn:light-dark(#fff,#1b1f23);--line:light-dark(#cfd4d9,#2a3036)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,7 +43,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <button data-b="V1" aria-pressed="false">V1 Sicherung + TVS</button>
     <button data-b="V4" aria-pressed="false">V4 Ideal-Diode</button>
     <button data-b="V5" aria-pressed="true">V5 5 V oder 12 V</button>
-    <button data-b="PWR" aria-pressed="false">PixelPower10 Einspeisung</button></div></div>
+    <button data-b="PWR" aria-pressed="false">PixelPower10 Einspeisung</button>
+    <button data-b="PWR4" aria-pressed="false">PixelPower4 Injektor</button></div></div>
   <div><div class="lbl">Ansicht</div><div class="seg" id="views">
     <button data-v="iso" aria-pressed="true">Schräg</button>
     <button data-v="top" aria-pressed="false">Oben</button>
@@ -66,14 +67,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 {
-const W0 = 194, T = 1.6, DIM = { V5: [194, 125], PWR: [150, 98] };
+const W0 = 194, T = 1.6, DIM = { V5: [194, 125], PWR: [150, 98], PWR4: [128, 64] };
 let W = W0, H = 100, cur = 'iso';
 const DESC = {
   base: 'Basis rev 1.2: USB-C mit CH340C und Auto-Reset, Einspeiseklemme rechts in der Mitte, ohne Verpolungsschutz.',
   V1: 'Variante V1: Einspeiseklemme oben rechts, dahinter die 30-A-Hauptsicherung (grün) und die TVS-Diode zur 12-V-Fläche.',
   V4: 'Variante V4: Einspeiseklemme oben rechts, daneben zwei N-FETs im TO-220 und der Ideal-Diode-Controller LM74700.',
   V5: 'Variante V5: ganze Platine mit 5 V oder 12 V, wählbar über zwei Steckbrücken in der Mitte. Zwei Einspeisungen (links für Ports 1–4, oben für Ports 5–8), jeweils mit 25-A-Sicherung, zwei N-FETs und Schutz-Controller LM74800.',
-  PWR: 'PixelPower10: Einspeiseplatine für ein Netzteil. Klemme oben, dahinter die 30-A-Hauptsicherung (grün), unten zehn einzeln abgesicherte Ausgänge mit LED. Bestückt für 5 V oder 12 V.'
+  PWR: 'PixelPower10: Einspeiseplatine für ein Netzteil. Klemme oben, dahinter die 30-A-Hauptsicherung (grün), unten zehn einzeln abgesicherte Ausgänge mit LED. Bestückt für 5 V oder 12 V.',
+  PWR4: 'PixelPower4: Injektor für vier Kanäle. Oben kommen die Stränge an, unten gehen sie weiter. Daten und GND laufen durch, Plus wird je Kanal neu und abgesichert eingespeist. Einspeisung links, 5 V oder 12 V.'
 };
 const stage = document.getElementById('stage'), load = document.getElementById('load');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

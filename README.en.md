@@ -30,6 +30,8 @@ Each variant folder contains a complete KiCad project, the manufacturing data an
 
 Long strings need power injection. The [PixelPower10](einspeisung/PixelPower10/README.en.md) board does this: one power supply, 10 individually fused outputs, assembled for 5 V or 12 V.
 
+For use in the middle of a string there is the [PixelPower4](einspeisung/PixelPower4/README.en.md) injector: 4 channels, data and GND run through, the positive line is fed in fresh and fused per channel.
+
 ## Contents
 
 | Folder/file | What |

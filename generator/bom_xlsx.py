@@ -9,7 +9,8 @@ SHEETS = [("Basis rev 1.2", "base", "Basis ohne Verpolungsschutz (rev 1.2)"),
           ("V1 Sicherung+TVS", "V1", "Variante V1: Hauptsicherung 30A + TVS SMCJ15A"),
           ("V4 Ideal-Diode", "V4", "Variante V4: LM74700-Q1 + 2x N-FET"),
           ("V5 5V oder 12V", "V5", "Variante V5: ganze Platine 5 V oder 12 V (Steckbrücken J5)"),
-          ("PixelPower10", "PWR", "Einspeiseplatine PixelPower10 (5 V oder 12 V)")]
+          ("PixelPower10", "PWR", "Einspeiseplatine PixelPower10 (5 V oder 12 V)"),
+          ("PixelPower4", "PWR4", "Injektor PixelPower4, 4 Kanäle mit Datendurchgang")]
 F = "Arial"
 hdr_fill = PatternFill("solid", start_color="1F3864")
 inp_fill = PatternFill("solid", start_color="FFFF00")
