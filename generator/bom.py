@@ -31,6 +31,8 @@ desc = {
  "2k2/1k": "Widerstand 1/4W axial: 12V = 2,2 kOhm, 5V = 1 kOhm",
  "OUT": "Phoenix MSTBA 2,5/2-G-5,08 Stiftleiste + Stecker MSTB 2,5/2-ST-5,08 (oder 2EDG 5,08 2-pol.); 5V und 12V unterschiedlich kodieren",
  # --- V5
+ "OLED I2C 128x64": "Buchsenleiste 1x4 RM2,54 + OLED-Modul 0,96 Zoll SSD1306 128x64 I2C, Pinfolge GND-VCC-SCL-SDA",
+ "4k7": "Widerstand 4,7k 0805", "47k 1%": "Widerstand 47k 1% 0805", "MENU": "Taster 6x6mm THT",
  "7,5A ATO": "ATO-Sicherungshalter Print, 2-polig (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung 7,5A",
  "25A ATO": "ATO-Sicherungshalter Print 2-polig, Nennstrom >= 25A pruefen (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung 25A",
  "DC IN A": "Hochstrom-Schraubklemme 2-polig RM10 (Dinkle DT-55 o.ae.)", "DC IN B": "Hochstrom-Schraubklemme 2-polig RM10 (Dinkle DT-55 o.ae.)",

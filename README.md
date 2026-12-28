@@ -26,6 +26,10 @@ Neben der Basis (rev 1.2, ohne Verpolungsschutz) gibt es drei Varianten. V1 und 
 
 Jeder Variantenordner enthält ein vollständiges KiCad-Projekt, die Fertigungsdaten und eine eigene README. Erzeugt werden sie mit `VARIANT=V1 OUT=out_V1 generator/build.sh` (bzw. `V4`, `V5`).
 
+## Display
+
+V5 ab rev 2.2 hat einen Steckplatz für ein OLED mit Netzwerkadresse, Show-Status und Spannungen. Die passende WLED-Firmware liegt in [firmware/](firmware/README.md).
+
 ## Power Injection
 
 Lange Stränge brauchen Zwischeneinspeisung. Dafür gibt es die Einspeiseplatine [PixelPower10](einspeisung/PixelPower10/README.md): ein Netzteil, 10 einzeln abgesicherte Ausgänge, bestückbar für 5 V oder 12 V.

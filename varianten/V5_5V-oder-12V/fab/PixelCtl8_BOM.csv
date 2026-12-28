@@ -13,11 +13,17 @@ Anzahl;Referenzen;Wert;Beschreibung;Footprint
 1;C7;1uF;Keramik 1uF 0805;C_0805_2012Metric
 1;J4;USB-C;USB-C Buchse 16-pol. SMD, HRO TYPE-C-31-M-12;USB_C_Receptacle_HRO_TYPE-C-31-M-12
 2;R21 R22;5k1;Widerstand 5,1k 0805;R_0805_2012Metric
-1;U4;CH340C;USB-UART CH340C, SOIC-16 (interner Takt, kein Quarz noetig);SOIC-16_3.9x9.9mm_P1.27mm
+1;U4;CH;Phoenix MSTBA 2,5/3-G-5,08 Stiftleiste + Stecker MSTB 2,5/3-ST-5,08 (oder 2EDG 5,08 3-pol.);SOIC-16_3.9x9.9mm_P1.27mm
 1;C21;100nF;Kondensator 100nF 0805;C_0805_2012Metric
 4;Q1 Q2 Q7 Q8;MMBT3904;NPN MMBT3904, SOT-23;SOT-23
-8;R23 R24 R25 R27 R29 R26 R28 R30;10k;Widerstand 10k 0805;R_0805_2012Metric
+9;R23 R24 R43 R25 R27 R29 R26 R28 R30;10k;Widerstand 10k 0805;R_0805_2012Metric
 1;J3;EXP;Stiftleiste 1x5 RM2,54;PinHeader_1x05_P2.54mm_Vertical
+1;J6;OLED I2C 128x64;Buchsenleiste 1x4 RM2,54 + OLED-Modul 0,96 Zoll SSD1306 128x64 I2C, Pinfolge GND-VCC-SCL-SDA;OLED_0.96_I2C_4Pin
+2;R41 R42;4k7;Widerstand 4,7k 0805;R_0805_2012Metric
+1;SW3;MENU;Taster 6x6mm THT;SW_PUSH_6mm
+5;C37 C35 C36 C32 C34;100nF/50V;Keramik 100nF 50V X7R 0805;C_0805_2012Metric
+2;R37 R39;47k 1%;Widerstand 47k 1% 0805;R_0805_2012Metric
+2;R38 R40;10k 1%;Widerstand 10k 1% 0805;R_0805_2012Metric
 8;R1 R2 R3 R4 R5 R6 R7 R8;33R;Widerstand 33 Ohm 1/4W axial;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 8;F1 F2 F3 F4 F5 F6 F7 F8;7,5A ATO;ATO-Sicherungshalter Print, 2-polig (Littelfuse/Pudenz-Raster 9,2mm) + ATO-Sicherung 7,5A;Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin
 8;R11 R12 R13 R14 R15 R16 R17 R18;1k5;Widerstand 1,5 kOhm 1/4W axial;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
@@ -32,7 +38,6 @@ Anzahl;Referenzen;Wert;Beschreibung;Footprint
 2;R32 R34;27k4 1%;Widerstand 27,4k 1% 0805;R_0805_2012Metric
 2;R35 R36;15k8 1%;Widerstand 15,8k 1% 0805;R_0805_2012Metric
 2;C31 C33;470nF/25V;Keramik 470nF 25V X7R 0805;C_0805_2012Metric
-2;C32 C34;100nF/50V;Keramik 100nF 50V X7R 0805;C_0805_2012Metric
 2;D13 D14;SMCJ15A;TVS-Diode unidirektional 15V, 1500W, SMC (DO-214AB), Kathode an +12V;D_SMC
 2;C1 C30;1000uF/25V;Elko 1000uF 25V, D10 RM5;CP_Radial_D10.0mm_P5.00mm
 2;R9 R10;1k5;Widerstand 1k5 0805;R_0805_2012Metric

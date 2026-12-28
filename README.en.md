@@ -26,6 +26,10 @@ Besides the base (rev 1.2, without reverse polarity protection) there are three 
 
 Each variant folder contains a complete KiCad project, the manufacturing data and its own README ([V1](varianten/V1_Sicherung_TVS/README.en.md), [V4](varianten/V4_Ideal-Diode/README.en.md), [V5](varianten/V5_5V-oder-12V/README.en.md)). They are generated with `VARIANT=V1 OUT=out_V1 generator/build.sh` (or `V4`).
 
+## Display
+
+V5 from rev 2.2 has a socket for an OLED showing the network address, show status and voltages. The matching WLED firmware is in [firmware/](firmware/README.en.md).
+
 ## Power injection
 
 Long strings need power injection. The [PixelPower10](einspeisung/PixelPower10/README.en.md) board does this: one power supply, 10 individually fused outputs, assembled for 5 V or 12 V.

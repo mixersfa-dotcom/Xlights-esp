@@ -4,7 +4,7 @@
 
 The whole board runs on either 5 V or 12 V. Two jumpers select the voltage, the assembly is always the same. Based on rev 1.2, designed for JLCPCB with 2 oz copper. For order options see the [main README](../../README.en.md).
 
-**Status: rev 2.1-V5. Checked by software, not built yet and not electrically tested.**
+**Status: rev 2.2-V5. Checked by software, not built yet and not electrically tested.**
 
 ## Selecting the voltage (J5)
 
@@ -31,6 +31,14 @@ Both terminals get **the same voltage**, from one shared supply or from two. The
 Board: 194 × 125 mm, 2 layers, 4× M3.
 
 ![V5 angled view](../../3d/renders/V5_schraeg.png)
+
+## Display, button and voltage measurement (new in rev 2.2)
+
+- **J6:** socket for a 128×64 I2C OLED, pin order **GND – VCC – SCL – SDA**. Check the module before plugging it in; swapped GND and VCC destroys it.
+- **SW3 (MENU):** changes the page, a long press changes the language
+- **Voltage measurement** for both inputs via IO36 and IO39
+- **J3** carries 3.3 V, GND, SDA, SCL and the button (IO35), for example for a display in the enclosure lid
+- The display does not use any of the 8 ports. It needs the firmware from [firmware/](../../firmware/README.en.md); with standard WLED it stays dark.
 
 ## Protection (per input)
 
@@ -64,8 +72,8 @@ Terminal (−) ──────────┴──────────�
 
 ## Verification status
 
-- DRC: 0 unconnected items, no clearance or short-circuit errors (`fab/DRC_Report.txt`). What remains are library notes and 12 notes about GND pads with only one thermal spoke.
-- `generator/verify_v5.py`: all 354 pins identical between schematic and board, 83 circuit rules met.
+- DRC: 0 unconnected items, no clearance or short-circuit errors (`fab/DRC_Report.txt`). What remains are library notes and 13 notes about GND pads with only one thermal spoke.
+- `generator/verify_v5.py`: all 380 pins identical between schematic and board, 93 circuit rules met.
 - Pinout, thresholds and capacitor values of the LM74800-Q1 are from TI datasheet SNOSD95.
 - Not reviewed by a second person. Build a small batch first.
 

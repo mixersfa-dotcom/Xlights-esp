@@ -168,7 +168,7 @@ for t, x, y, s in texts:
 sch = f'''(kicad_sch (version 20230121) (generator eeschema)
   (uuid {ROOT})
   (paper "{"A2" if VARIANT == "V5" else "A3"}")
-  (title_block (title "{"PixelPower4 Injektor mit Datendurchgang" if VARIANT == "PWR4" else "PixelPower10 Einspeiseplatine" if VARIANT == "PWR" else "8-Port Pixel Controller, 5V oder 12V" if VARIANT == "V5" else "8-Port 12V Pixel Controller"}") (rev "{"1.0" if VARIANT in ("PWR", "PWR4") else "2.1-V5" if VARIANT == "V5" else "1.0"}") (date "{"2026-12-27" if VARIANT == "PWR4" else "2026-12-26" if VARIANT in ("V5", "PWR") else "2026-12-11"}"))
+  (title_block (title "{"PixelPower4 Injektor mit Datendurchgang" if VARIANT == "PWR4" else "PixelPower10 Einspeiseplatine" if VARIANT == "PWR" else "8-Port Pixel Controller, 5V oder 12V" if VARIANT == "V5" else "8-Port 12V Pixel Controller"}") (rev "{"1.0" if VARIANT in ("PWR", "PWR4") else "2.2-V5" if VARIANT == "V5" else "1.0"}") (date "{"2026-12-27" if VARIANT == "PWR4" else "2026-12-28" if VARIANT == "V5" else "2026-12-26" if VARIANT == "PWR" else "2026-12-11"}"))
   (lib_symbols
 {chr(10).join("    " + v for v in libsyms.values())}
   )

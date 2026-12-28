@@ -1,0 +1,48 @@
+name: Firmware PixelCtl8 V5
+# Baut WLED mit dem OLED-Usermod. Ergebnis unter "Actions" als Download.
+on:
+  push:
+    branches: [main]
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  pull_request:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - uses: actions/checkout@v4
+        with: { repository: wled/WLED, ref: v16.1.0, path: wled }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: wled/.nvmrc }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Usermod einhaengen
+        run: |
+          cp -r repo/firmware/pixelctl8_display wled/usermods/
+          cp repo/firmware/platformio_override.ini wled/
+      - name: Bauen
+        working-directory: wled
+        run: |
+          pip install -r requirements.txt esptool
+          npm ci
+          pio run -e pixelctl8_v5
+      - name: Gesamtdatei fuer die Erstinstallation
+        working-directory: wled
+        run: |
+          B=.pio/build/pixelctl8_v5
+          APP0=$(find ~/.platformio/packages -name boot_app0.bin | head -1)
+          mkdir -p out
+          python -m esptool --chip esp32 merge_bin -o out/PixelCtl8_V5_Erstinstallation_0x0.bin --flash_mode dio --flash_size 4MB \
+            0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$APP0" 0x10000 $B/firmware.bin
+          cp $B/firmware.bin out/PixelCtl8_V5_Update_OTA.bin
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelCtl8_V5_Firmware
+          path: wled/out/*.bin
+          if-no-files-found: error

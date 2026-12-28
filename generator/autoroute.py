@@ -143,12 +143,12 @@ if os.environ.get("VARIANT") == "V5":
             draw_pad(smd, p, 1)
     smd = cv2.dilate(smd, disk(g(VIA_D / 2)))
 edge = np.zeros((GH, GW), np.uint8)
-m = int(math.ceil(g(0.6)))
+m = int(math.ceil(g(0.8 if os.environ.get("VARIANT") == "V5" else 0.6)))
 edge[:m, :] = edge[-m:, :] = 1; edge[:, :m] = edge[:, -m:] = 1
 
-ORDER = (["GATE", "VLOGIC", "OEA", "OEB", "QBA", "QBB", "SEL_A", "SEL_B", "PWRLEDA", "PWRLEDB", "+5V", "+5V_REG", "+3V3", "IO0", "EN", "DTR", "RTS", "QB1", "QB2"] + [f"DIN{k}" for k in range(1, 9)] + [f"DSH{k}" for k in range(1, 9)]
+ORDER = (["GATE", "VLOGIC", "OEA", "OEB", "QBA", "QBB", "SEL_A", "SEL_B", "IO35", "IO36", "IO39", "PWRLEDA", "PWRLEDB", "+5V", "+5V_REG", "+3V3", "IO0", "EN", "DTR", "RTS", "QB1", "QB2"] + [f"DIN{k}" for k in range(1, 9)] + [f"DSH{k}" for k in range(1, 9)]
          + [f"DATA{k}" for k in range(1, 9)] + [f"LED{k}" for k in range(1, 9)]
-         + ["PWRLED", "TXD0", "RXD0", "IO17", "IO36", "IO39"])
+         + ["PWRLED", "TXD0", "RXD0", "IO17"])
 WIDTH = {"VLOGIC": 0.8, "+5V": 0.8, "+5V_REG": 0.8, "VBUS": 0.6, "+3V3": 0.5, "USB_DP": 0.25, "USB_DM": 0.25, "CC1": 0.25, "CC2": 0.25}
 fails = []
 if len(sys.argv) > 2 and os.path.exists(sys.argv[2]):

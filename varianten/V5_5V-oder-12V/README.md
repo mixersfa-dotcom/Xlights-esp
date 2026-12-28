@@ -4,7 +4,7 @@
 
 Die ganze Platine läuft entweder mit 5 V oder mit 12 V. Die Spannung wird über zwei Steckbrücken gewählt, die Bestückung ist immer gleich. Basiert auf rev 1.2, ausgelegt für JLCPCB mit 2 oz Kupfer. Bestelloptionen siehe [Haupt-README](../../README.md).
 
-**Stand: rev 2.1-V5. Am Rechner geprüft, noch nicht gebaut und nicht elektrisch getestet.**
+**Stand: rev 2.2-V5. Am Rechner geprüft, noch nicht gebaut und nicht elektrisch getestet.**
 
 ## Spannung wählen (J5)
 
@@ -31,6 +31,14 @@ Beide Klemmen bekommen **dieselbe Spannung**, von einem gemeinsamen oder von zwe
 Platine: 194 × 125 mm, 2 Lagen, 4× M3.
 
 ![V5 schräg](../../3d/renders/V5_schraeg.png)
+
+## Display, Taste und Spannungsmessung (neu in rev 2.2)
+
+- **J6:** Steckplatz für ein OLED 128×64 mit I2C, Pinfolge **GND – VCC – SCL – SDA**. Vor dem Stecken am Modul prüfen, bei vertauschtem GND und VCC geht es kaputt.
+- **SW3 (MENU):** Seite wechseln, lange drücken wechselt die Sprache
+- **Spannungsmessung** für beide Einspeisungen über IO36 und IO39
+- **J3** führt 3,3 V, GND, SDA, SCL und die Taste (IO35) heraus, zum Beispiel für ein Display im Gehäusedeckel
+- Das Display belegt keinen der 8 Ports. Es braucht die Firmware aus [firmware/](../../firmware/README.md), mit normalem WLED bleibt es dunkel.
 
 ## Schutz (je Einspeisung)
 
@@ -64,8 +72,8 @@ Klemme (−) ──────────┴───────────�
 
 ## Prüfstatus
 
-- DRC: 0 offene Verbindungen, keine Abstands- oder Kurzschlussfehler (`fab/DRC_Report.txt`). Übrig sind Bibliothekshinweise und 12 Meldungen zu GND-Pads mit nur einem Wärmefallen-Steg.
-- `generator/verify_v5.py`: alle 354 Pins von Schaltplan und Platine identisch, 83 Schaltungsregeln erfüllt.
+- DRC: 0 offene Verbindungen, keine Abstands- oder Kurzschlussfehler (`fab/DRC_Report.txt`). Übrig sind Bibliothekshinweise und 13 Meldungen zu GND-Pads mit nur einem Wärmefallen-Steg.
+- `generator/verify_v5.py`: alle 380 Pins von Schaltplan und Platine identisch, 93 Schaltungsregeln erfüllt.
 - Pinbelegung, Schwellen und Kondensatorwerte des LM74800-Q1 aus dem TI-Datenblatt SNOSD95.
 - Nicht von einer zweiten Person geprüft. Zuerst eine kleine Serie bauen.
 
