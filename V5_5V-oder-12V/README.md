@@ -2,7 +2,7 @@
 
 # PixelCtl8 (Pixel Control 8) – Variante V5: 5 V oder 12 V wählbar
 
-Die ganze Platine läuft entweder mit 5 V oder mit 12 V. Die Spannung wird über zwei Steckbrücken gewählt, die Bestückung ist immer gleich. Basiert auf rev 1.2, ausgelegt für JLCPCB mit 2 oz Kupfer. Bestelloptionen siehe [Haupt-README](../../README.md).
+Die ganze Platine läuft entweder mit 5 V oder mit 12 V. Die Spannung wird über zwei Steckbrücken gewählt, die Bestückung ist immer gleich. Basiert auf rev 1.2, ausgelegt für JLCPCB mit 2 oz Kupfer. Bestelloptionen siehe [Haupt-README](../README.md).
 
 **Stand: rev 2.2-V5. Am Rechner geprüft, noch nicht gebaut und nicht elektrisch getestet.**
 
@@ -26,11 +26,11 @@ Die ganze Platine läuft entweder mit 5 V oder mit 12 V. Die Spannung wird über
 | Hauptsicherung | F9, 25 A | F10, 25 A |
 | Dauerstrom | 20 A | 20 A |
 
-Beide Klemmen bekommen **dieselbe Spannung**, von einem gemeinsamen oder von zwei Netzteilen. Die Plusseiten sind auf der Platine nicht verbunden, GND ist gemeinsam. Je Port höchstens 5 A Dauerstrom, längere Stränge zusätzlich einspeisen, siehe [PixelPower10](../../einspeisung/PixelPower10/README.md).
+Beide Klemmen bekommen **dieselbe Spannung**, von einem gemeinsamen oder von zwei Netzteilen. Die Plusseiten sind auf der Platine nicht verbunden, GND ist gemeinsam. Je Port höchstens 5 A Dauerstrom, längere Stränge zusätzlich einspeisen, siehe [PixelPower10](../PixelPower10/README.md).
 
 Platine: 194 × 125 mm, 2 Lagen, 4× M3.
 
-![V5 schräg](../../3d/renders/V5_schraeg.png)
+![V5 schräg](../3d/renders/V5_schraeg.png)
 
 ## Display, Taste und Spannungsmessung (neu in rev 2.2)
 
@@ -38,7 +38,7 @@ Platine: 194 × 125 mm, 2 Lagen, 4× M3.
 - **SW3 (MENU):** Seite wechseln, lange drücken wechselt die Sprache
 - **Spannungsmessung** für beide Einspeisungen über IO36 und IO39
 - **J3** führt 3,3 V, GND, SDA, SCL und die Taste (IO35) heraus, zum Beispiel für ein Display im Gehäusedeckel
-- Das Display belegt keinen der 8 Ports. Es braucht die Firmware aus [firmware/](../../firmware/README.md), mit normalem WLED bleibt es dunkel.
+- Das Display belegt keinen der 8 Ports. Es braucht die Firmware aus [firmware/](firmware/README.md), mit normalem WLED bleibt es dunkel.
 
 ## Schutz (je Einspeisung)
 

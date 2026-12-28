@@ -2,7 +2,7 @@
 
 # PixelCtl8 – variant V4: reverse polarity protection with ideal diode (LM74700-Q1)
 
-Based on rev 1.2 (USB-C, review corrections), designed for JLCPCB with 2 oz copper. Only the power input is changed. For order options see the [main README](../../README.en.md).
+Based on rev 1.2 (USB-C, review corrections), designed for JLCPCB with 2 oz copper. Only the power input is changed. For order options see the [main README](../README.en.md).
 
 ## Principle
 

@@ -6,7 +6,7 @@ Placed in the middle of up to four pixel strings. For each channel, data and GND
 
 **Status: rev 1.0. Checked by software, not built yet and not electrically tested.**
 
-![PixelPower4](../../3d/renders/PixelPower4_schraeg.png)
+![PixelPower4](../3d/renders/PixelPower4_schraeg.png)
 
 - Board 128 × 64 mm, 2 layers, **2 oz copper**, 4× M3
 - **5 V or 12 V** with the same parts, always a single voltage per board. Tick the voltage on the board.
@@ -39,4 +39,4 @@ Guide values at 80 % white and an assumed 48 mA per pixel: inject about every 10
 - DRC: 0 unconnected items, no clearance or short-circuit errors, library notes only (`fab/DRC_Report.txt`)
 - `generator/verify_pwr4.py`: 35 circuit rules met
 - Regenerate: `VARIANT=PWR4 generator/build_pwr.sh`
-- Ordering: as in the [main README](../../README.en.md), Gerbers from `fab/PixelPower4_Gerber_JLCPCB.zip`
+- Ordering: as in the [main README](../README.en.md), Gerbers from `fab/PixelPower4_Gerber_JLCPCB.zip`

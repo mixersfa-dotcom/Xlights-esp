@@ -51,4 +51,4 @@ Controller ─ +V ── 100 px ╳ ── 100 px ╳ ── 100 px ╳ ── �
 - DRC: 0 unconnected items, no clearance or short-circuit errors, library notes only (`fab/DRC_Report.txt`)
 - `generator/verify_pwr.py`: 47 circuit rules met
 - Regenerate: `generator/build_pwr.sh`
-- Ordering: as in the [main README](../../README.en.md), Gerbers from `fab/PixelPower10_Gerber_JLCPCB.zip`
+- Ordering: as in the [main README](../README.en.md), Gerbers from `fab/PixelPower10_Gerber_JLCPCB.zip`

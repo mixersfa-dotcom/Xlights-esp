@@ -45,5 +45,5 @@ Wer nur eine Einspeisung benutzt, schaltet dort `feed-warnings` aus.
 
 ## Stand
 
-- Anzeigeseiten mit der echten u8g2-Bibliothek am PC gerendert (`firmware/sim/run.sh`)
+- Anzeigeseiten mit der echten u8g2-Bibliothek am PC gerendert (`sim/run.sh`)
 - **Noch nicht auf echter Hardware getestet**

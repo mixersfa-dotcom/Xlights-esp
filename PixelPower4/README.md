@@ -6,7 +6,7 @@ Wird mitten in bis zu vier Pixelstränge gesetzt. Daten und GND laufen je Kanal 
 
 **Stand: rev 1.0. Am Rechner geprüft, noch nicht gebaut und nicht elektrisch getestet.**
 
-![PixelPower4](../../3d/renders/PixelPower4_schraeg.png)
+![PixelPower4](../3d/renders/PixelPower4_schraeg.png)
 
 - Platine 128 × 64 mm, 2 Lagen, **2 oz Kupfer**, 4× M3
 - **5 V oder 12 V** mit denselben Bauteilen, immer nur eine Spannung je Platine. Spannung auf der Platine ankreuzen.
@@ -39,4 +39,4 @@ Richtwerte bei 80 % Weiß und angenommenen 48 mA je Pixel: bei 12 V etwa alle 10
 - DRC: 0 offene Verbindungen, keine Abstands- oder Kurzschlussfehler, nur Bibliothekshinweise (`fab/DRC_Report.txt`)
 - `generator/verify_pwr4.py`: 35 Schaltungsregeln erfüllt
 - Neu erzeugen: `VARIANT=PWR4 generator/build_pwr.sh`
-- Bestellung: wie in der [Haupt-README](../../README.md), Gerber aus `fab/PixelPower4_Gerber_JLCPCB.zip`
+- Bestellung: wie in der [Haupt-README](../README.md), Gerber aus `fab/PixelPower4_Gerber_JLCPCB.zip`

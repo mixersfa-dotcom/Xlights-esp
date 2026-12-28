@@ -51,4 +51,4 @@ Controller ─ +V ── 100 Px ╳ ── 100 Px ╳ ── 100 Px ╳ ── �
 - DRC: 0 offene Verbindungen, keine Abstands- oder Kurzschlussfehler, nur Bibliothekshinweise (`fab/DRC_Report.txt`)
 - `generator/verify_pwr.py`: 47 Schaltungsregeln erfüllt
 - Neu erzeugen: `generator/build_pwr.sh`
-- Bestellung: wie in der [Haupt-README](../../README.md), Gerber aus `fab/PixelPower10_Gerber_JLCPCB.zip`
+- Bestellung: wie in der [Haupt-README](../README.md), Gerber aus `fab/PixelPower10_Gerber_JLCPCB.zip`

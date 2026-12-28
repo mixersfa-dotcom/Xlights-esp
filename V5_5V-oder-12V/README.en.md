@@ -2,7 +2,7 @@
 
 # PixelCtl8 (Pixel Control 8) – variant V5: 5 V or 12 V selectable
 
-The whole board runs on either 5 V or 12 V. Two jumpers select the voltage, the assembly is always the same. Based on rev 1.2, designed for JLCPCB with 2 oz copper. For order options see the [main README](../../README.en.md).
+The whole board runs on either 5 V or 12 V. Two jumpers select the voltage, the assembly is always the same. Based on rev 1.2, designed for JLCPCB with 2 oz copper. For order options see the [main README](../README.en.md).
 
 **Status: rev 2.2-V5. Checked by software, not built yet and not electrically tested.**
 
@@ -26,11 +26,11 @@ The whole board runs on either 5 V or 12 V. Two jumpers select the voltage, the 
 | Main fuse | F9, 25 A | F10, 25 A |
 | Continuous current | 20 A | 20 A |
 
-Both terminals get **the same voltage**, from one shared supply or from two. The positive sides are not connected on the board, GND is shared. At most 5 A continuous per port; inject power into longer strings, see [PixelPower10](../../einspeisung/PixelPower10/README.en.md).
+Both terminals get **the same voltage**, from one shared supply or from two. The positive sides are not connected on the board, GND is shared. At most 5 A continuous per port; inject power into longer strings, see [PixelPower10](../PixelPower10/README.en.md).
 
 Board: 194 × 125 mm, 2 layers, 4× M3.
 
-![V5 angled view](../../3d/renders/V5_schraeg.png)
+![V5 angled view](../3d/renders/V5_schraeg.png)
 
 ## Display, button and voltage measurement (new in rev 2.2)
 
@@ -38,7 +38,7 @@ Board: 194 × 125 mm, 2 layers, 4× M3.
 - **SW3 (MENU):** changes the page, a long press changes the language
 - **Voltage measurement** for both inputs via IO36 and IO39
 - **J3** carries 3.3 V, GND, SDA, SCL and the button (IO35), for example for a display in the enclosure lid
-- The display does not use any of the 8 ports. It needs the firmware from [firmware/](../../firmware/README.en.md); with standard WLED it stays dark.
+- The display does not use any of the 8 ports. It needs the firmware from [firmware/](firmware/README.en.md); with standard WLED it stays dark.
 
 ## Protection (per input)
 

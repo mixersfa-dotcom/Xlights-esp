@@ -45,5 +45,5 @@ If you only use one power input, switch off `feed-warnings` there.
 
 ## Status
 
-- Display pages rendered on a PC with the real u8g2 library (`firmware/sim/run.sh`)
+- Display pages rendered on a PC with the real u8g2 library (`sim/run.sh`)
 - **Not yet tested on real hardware**

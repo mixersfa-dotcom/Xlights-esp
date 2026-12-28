@@ -3,9 +3,9 @@ name: Firmware PixelCtl8 V5
 on:
   push:
     branches: [main]
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["V5_5V-oder-12V/firmware/**", ".github/workflows/firmware.yml"]
   pull_request:
-    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+    paths: ["V5_5V-oder-12V/firmware/**", ".github/workflows/firmware.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,8 +23,8 @@ jobs:
         with: { python-version: "3.12" }
       - name: Usermod einhaengen
         run: |
-          cp -r repo/firmware/pixelctl8_display wled/usermods/
-          cp repo/firmware/platformio_override.ini wled/
+          cp -r repo/V5_5V-oder-12V/firmware/pixelctl8_display wled/usermods/
+          cp repo/V5_5V-oder-12V/firmware/platformio_override.ini wled/
       - name: Bauen
         working-directory: wled
         run: |
