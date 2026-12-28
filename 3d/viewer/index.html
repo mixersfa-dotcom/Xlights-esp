@@ -73,7 +73,7 @@ const DESC = {
   base: 'Basis rev 1.2: USB-C mit CH340C und Auto-Reset, Einspeiseklemme rechts in der Mitte, ohne Verpolungsschutz.',
   V1: 'Variante V1: Einspeiseklemme oben rechts, dahinter die 30-A-Hauptsicherung (grün) und die TVS-Diode zur 12-V-Fläche.',
   V4: 'Variante V4: Einspeiseklemme oben rechts, daneben zwei N-FETs im TO-220 und der Ideal-Diode-Controller LM74700.',
-  V5: 'Variante V5: ganze Platine mit 5 V oder 12 V, wählbar über zwei Steckbrücken in der Mitte. Zwei Einspeisungen (links für Ports 1–4, oben für Ports 5–8), jeweils mit 25-A-Sicherung, zwei N-FETs und Schutz-Controller LM74800.',
+  V5: 'Variante V5: ganze Platine mit 5 V oder 12 V, wählbar über zwei Steckbrücken in der Mitte. Zwei Einspeisungen (links für Ports 1–4, oben für Ports 5–8), jeweils mit 25-A-Sicherung, zwei N-FETs und Schutz-Controller LM74800. Das OLED zeigt Netzwerkadresse, Show-Status und Spannungen.',
   PWR: 'PixelPower10: Einspeiseplatine für ein Netzteil. Klemme oben, dahinter die 30-A-Hauptsicherung (grün), unten zehn einzeln abgesicherte Ausgänge mit LED. Bestückt für 5 V oder 12 V.',
   PWR4: 'PixelPower4: Injektor für vier Kanäle. Oben kommen die Stränge an, unten gehen sie weiter. Daten und GND laufen durch, Plus wird je Kanal neu und abgesichert eingespeist. Einspeisung links, 5 V oder 12 V.'
 };
@@ -152,6 +152,17 @@ const PROC = {
     box(g, 4.6, 1.2, 7, 5.2, 14, 3, 0xf2f2f2);
   },
   wson(g) { box(g, 0, 0, 3, 3, 0, .8, 0x1c1c1c); cyl(g, -1.05, -1.05, .18, .8, .02, 0x8a8a8a); },
+  oled(g) {
+    box(g, 3.81, 0, 10.2, 2.5, 0, 8.5, 0x151515);                       // Buchsenleiste
+    box(g, 3.81, 12.4, 27.3, 27.8, 11, 1.2, 0x123a6b);                  // Modulplatine
+    box(g, 3.81, 12.6, 26.7, 19.3, 12.2, 1.4, 0x0a0a0c);                // Glas
+    const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+    const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(21.7, 10.9), new THREE.MeshBasicMaterial({ map: t }));
+    m.rotation.x = -Math.PI / 2; m.position.set(3.81, 13.65, 11); g.add(m);
+    const im = new Image(); im.onload = () => { c.getContext('2d').drawImage(im, 0, 0); t.needsUpdate = true; }; im.src = 'oled.png';
+    for (const x of [0, 2.54, 5.08, 7.62]) cyl(g, x, 0, .9, 12.2, .5, 0xc9cdd2);
+  },
   pololu(g) {
     box(g, 2.54, 0, 7.4, 2.4, 0, 2.5, 0x151515);
     box(g, 2.54, -4.75, 8.9, 12.1, 2.5, 1.2, 0x14532d);

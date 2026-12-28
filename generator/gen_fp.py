@@ -53,6 +53,17 @@ if VARIANT == "V5":
           '  (fp_line (start -1.5 1.72) (end 1.5 1.72) (stroke (width 0.16) (type solid)) (layer "F.SilkS"))',
           '  (fp_circle (center -2.1 -1.75) (end -1.98 -1.75) (stroke (width 0.2) (type solid)) (fill solid) (layer "F.SilkS"))', ')']
     open(out + "/TI_WSON-12_DRR0012E.kicad_mod", "w").write("\n".join(L) + "\n")
+    # OLED 0,96" SSD1306 (128x64, I2C, 4-polig): Modul 27,3 x 27,8 mm, gesteckt; darunter duerfen flache Teile sitzen
+    L = ['(footprint "OLED_0.96_I2C_4Pin" (version 20221018) (generator pcbnew) (layer "F.Cu")',
+         '  (descr "OLED 128x64 I2C module, pin order GND VCC SCL SDA")', '  (attr through_hole)',
+         '  (fp_text reference "REF**" (at -4 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
+         '  (fp_text value "OLED" (at 3.81 14) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))']
+    for i, nm in enumerate(("GND", "VCC", "SCL", "SDA")):
+        L.append(f'  (pad "{i + 1}" thru_hole {"rect" if i == 0 else "oval"} (at {2.54 * i:.2f} 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))')
+        L.append(f'  (fp_text user "{nm}" (at {2.54 * i:.2f} 2.1) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.14))))')
+    L += [rect("F.SilkS", -9.84, -1.5, 17.46, 26.3, 0.16), rect("F.Fab", -9.84, -1.5, 17.46, 26.3, 0.1), rect("F.CrtYd", -1.8, -1.8, 9.42, 1.8, 0.05),
+          '  (fp_text user "OLED 128x64" (at 3.81 12) (layer "F.SilkS") (effects (font (size 1.2 1.2) (thickness 0.18))))', ')']
+    open(out + "/OLED_0.96_I2C_4Pin.kicad_mod", "w").write("\n".join(L) + "\n")
     # Pololu S13V10F5: 1x3 RM2.54, Platine 8.9 x 12.1 mm; Reihenfolge VIN-GND-VOUT
     L = ['(footprint "Pololu_S13VxF5" (version 20221018) (generator pcbnew) (layer "F.Cu")',
          '  (descr "Pololu S13V10F5/S13V15F5/S13V20F5 step-up/step-down 5V, 1x3 P2.54mm")', '  (attr through_hole)',

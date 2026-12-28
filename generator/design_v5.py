@@ -15,7 +15,7 @@ def parts_v5(FP, PORT_GPIO):
         P.append(dict(ref=ref, lib=lib, sym=sym, value=value, fp=fp, pins=pins, pos=pos, rot=rot))
 
     u1 = {1: None, 2: "GND", 3: "+3V3", 4: "EN", 8: "IO17", 9: "GND", 10: "+3V3", 11: "GND", 12: "+5V", 13: None, 14: "GND",
-          17: None, 21: "IO36", 22: "IO39", 23: "GND", 24: "IO0", 25: "RXD0", 26: "TXD0"}
+          17: "IO35", 21: "IO36", 22: "IO39", 23: "GND", 24: "IO0", 25: "RXD0", 26: "TXD0"}
     for port, (g, pin) in PORT_GPIO.items():
         u1[pin] = f"DIN{port}"
     add("U1", "pixelctl", "WT32-ETH01", "WT32-ETH01", FP["WT32"], u1, (63.5, 81.28))
@@ -58,7 +58,18 @@ def parts_v5(FP, PORT_GPIO):
     add("Q2", "Transistor_BJT", "BC817", "MMBT3904", FP["SOT23"], {1: "QB2", 2: "DTR", 3: "IO0"}, (396.24, 104.14))
     add("R23", "Device", "R", "10k", FP["R0805"], {1: "DTR", 2: "QB1"}, (381.0, 73.66), 90)
     add("R24", "Device", "R", "10k", FP["R0805"], {1: "RTS", 2: "QB2"}, (381.0, 96.52), 90)
-    add("J3", "Connector_Generic", "Conn_01x05", "EXP", FP["H5"], {1: "+3V3", 2: "GND", 3: "IO17", 4: "IO36", 5: "IO39"}, (254.0, 104.14))
+    add("J3", "Connector_Generic", "Conn_01x05", "EXP", FP["H5"], {1: "+3V3", 2: "GND", 3: "IO17", 4: "TXD0", 5: "IO35"}, (254.0, 104.14))
+    # OLED (I2C): SDA = IO17, SCL = IO1/TXD0. Menuetaste an IO35, Spannungsmessung A/B an IO36/IO39 (Teiler 47k/10k = 1:5,7)
+    add("J6", "Connector_Generic", "Conn_01x04", "OLED I2C 128x64", "pixelctl:OLED_0.96_I2C_4Pin", {1: "GND", 2: "+3V3", 3: "TXD0", 4: "IO17"}, (287.02, 114.3))
+    for r, n, x in (("R41", "IO17", 309.88), ("R42", "TXD0", 320.04)):
+        add(r, "Device", "R", "4k7", SMD_R, {1: "+3V3", 2: n}, (x, 114.3))
+    add("SW3", "Switch", "SW_Push", "MENU", FP["SW"], {1: "IO35", 2: "GND"}, (226.06, 114.3))
+    add("R43", "Device", "R", "10k", SMD_R, {1: "+3V3", 2: "IO35"}, (335.28, 114.3))
+    add("C37", "Device", "C", "100nF/50V", SMD_C, {1: "IO35", 2: "GND"}, (350.52, 114.3))
+    for r, rb, c, v, n, x in (("R37", "R38", "C35", "+VA", "IO36", 421.64), ("R39", "R40", "C36", "+VB", "IO39", 477.52)):
+        add(r, "Device", "R", "47k 1%", SMD_R, {1: v, 2: n}, (x, 114.3))
+        add(rb, "Device", "R", "10k 1%", SMD_R, {1: n, 2: "GND"}, (x + 15.24, 114.3))
+        add(c, "Device", "C", "100nF/50V", SMD_C, {1: n, 2: "GND"}, (x + 30.48, 114.3))
 
     for k in range(1, 9):
         bk = "A" if k < 5 else "B"

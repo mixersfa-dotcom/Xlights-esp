@@ -94,7 +94,7 @@ def texture(board, side, path):
 
 PROC = {"WT32-ETH01_Socket": "wt32", "Fuseholder_Blade_ATO_Littelfuse_Pudenz_2_Pin": "fuse",
         "TerminalBlock_Dinkle_DT-55-B01X-02_P10.00mm": "dinkle", "USB_C_Receptacle_HRO_TYPE-C-31-M-12": "usbc",
-        "TI_WSON-12_DRR0012E": "wson", "Pololu_S13VxF5": "pololu"}
+        "TI_WSON-12_DRR0012E": "wson", "Pololu_S13VxF5": "pololu", "OLED_0.96_I2C_4Pin": "oled"}
 models, boards = {}, {}
 if ONLY:
     models, boards = json.load(open(f"{OUT}/models.json")), json.load(open(f"{OUT}/boards.json"))

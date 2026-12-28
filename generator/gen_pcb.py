@@ -198,7 +198,7 @@ if STAGE == "place":
             if (ref in ("J1", "J2")) or (ref.startswith("J1") and len(ref) == 3 and pad.GetNumber() == "3") \
                     or (nn == "GND" and pad.GetAttribute() == P.PAD_ATTRIB_SMD):
                 pad.SetZoneConnection(P.ZONE_CONNECTION_FULL)
-        if ref[0] == "R" and len(ref) == 2 and ref not in ("R9", "R1" if V5 else ""):
+        if ref[0] == "R" and len(ref) == 2 and ref not in (("R9", "R1", "R2", "R3", "R4") if V5 else ("R9",)):
             fp.Reference().SetPosition(V(x + 13.2, y)); fp.Reference().SetTextAngleDegrees(0)
 
     # board outline with rounded look (simple rectangle)
@@ -308,7 +308,7 @@ if STAGE == "place":
         text(b, "12V IN", 184, 31, 1.5, bold=True) if VARIANT == "base" else text(b, "12V IN", 170.5, 22.5, 1.5, bold=True)
         if VARIANT == "V1":
             text(b, "30A", 166, 38.5, 1.2, rot=90)
-    text(b, "EXP: 3V3 GND IO17 IO36 IO39", 33, 11, 1.0)
+    text(b, "I2C: 3V3 GND SDA SCL IO35" if V5 else "EXP: 3V3 GND IO17 IO36 IO39", 33, 11, 1.0)
     text(b, "BOOT", 45.75, 55.2, 1.0); text(b, "RESET", 57.75, 55.2, 1.0)
     text(b, "PWR", 126, 36, 1.0) if not V5 else (text(b, "PWR A", 65.6, 58.9, 1.0), text(b, "PWR B", 122, 62.7, 1.0))
     for k in range(1, 9):
